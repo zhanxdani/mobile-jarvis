@@ -2969,7 +2969,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var j = jobById(jobId, ds);
     return j ? +j.rate : 0;
   }
-  function shiftAmount(s, ds) { return s.amount != null ? +s.amount : (+s.hours || 0) * rateAt(s.job_id, s.day, ds); }
+  function shiftAmount(s, ds) { return (+s.hours || 0) * rateAt(s.job_id, s.day, ds); } // ставка на дату смены: правка ставки в ⚙ видна сразу
   function shiftTimes(s) {
     var j = jobById(s.job_id), t = tplOf(j, s.kind);
     var start = s.start || (t && t.start) || '09:00', end = s.end || (t && t.end);
@@ -3028,7 +3028,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         if (!b.due_day || b.paid) return;
         add(ym + '-' + pad(Math.min(b.due_day, n)), { kind: 'bill', title: b.title + ' due', note: kc(b.amount), auto: true, bill: b });
       });
-      (ds.specials || []).forEach(function (s) { if (s.day.slice(0, 7) === ym) add(s.day, { kind: s.kind, title: s.title, note: [s.at ? hmShort(s.at) : '', s.note || ''].filter(Boolean).join(' · '), at: s.at, row: s }); });
+      (ds.specials || []).forEach(function (s) { if (s.day.slice(0, 7) === ym) add(s.day, { kind: s.kind, title: s.title, note: [s.at || '', s.note || ''].filter(Boolean).join(' · '), at: s.at, row: s }); });
     }
     return out;
   }
