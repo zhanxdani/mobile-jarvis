@@ -548,7 +548,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     </div>
     <div class="tools">
       <span class="mnav" id="monthNav" hidden><button type="button" id="mPrev" aria-label="Previous month">‹</button><button type="button" id="mNext" aria-label="Next month">›</button></span>
-      <button type="button" class="icon-btn" id="refresh" aria-label="Refresh"><span>↻</span></button>
+      <button type="button" class="icon-btn" id="refresh" aria-label="Refresh" hidden><span>↻</span></button>
       <button type="button" class="xpchip" id="xpChip" aria-label="Level and XP">
         <span class="ring"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="var(--card3)" stroke-width="3"/><circle id="xpRing" cx="16" cy="16" r="13" fill="none" stroke="var(--mint)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 82"/></svg><span class="lv" id="lvNum">·</span></span>
         <b id="xpNum">…</b>
@@ -580,11 +580,6 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     </div>
     <section class="card ribbon in" id="ribbon" style="animation-delay:.2s" aria-label="Today timeline"><div class="track" id="rTrack"></div><div class="cursor"></div></section>
     <div class="stack" style="margin-top:6px">
-      <div class="card next in" id="nuCard" style="animation-delay:.28s" role="button" tabindex="0">
-        <div class="bar" id="nuBar"></div>
-        <div style="min-width:0"><div class="small">Next up</div><div class="nt" id="nuTxt">…</div></div>
-        <div class="nw" id="nuTime"></div>
-      </div>
       <div class="minis in" style="animation-delay:.31s">
         <div class="card mini2" id="monthCard" role="button" tabindex="0"><div class="small">This month</div><div class="mv" id="mcEarn">…</div><div class="small" id="mcKeep"></div></div>
         <div class="card mini2" id="tmCard" role="button" tabindex="0"><div class="small">Tomorrow</div><div class="mv" id="tmTxt">…</div><div class="small" id="tmTime"></div><i class="mbar" id="tmBar"></i></div>
@@ -593,13 +588,11 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <section class="stack" id="questions" hidden aria-label="Questions from Claude"></section>
       <section class="card runmini" id="runMini" hidden></section>
       <section class="panel" id="pinBox" hidden aria-label="Pinned"></section>
-      <section class="card maccard" id="tileMac" role="button" tabindex="0" aria-label="Mac">
+      <section class="card maccard" id="tileMac" role="button" tabindex="0" aria-label="Mac" hidden>
         <span class="led" id="led" aria-hidden="true"></span>
         <div class="mt"><div class="tbig" id="macBig">…</div><p class="ts" id="syncLine">loading…</p></div>
         <button type="button" class="run" id="run" hidden>▶ Let’s go</button>
       </section>
-      <section class="panel" id="habitsBox" aria-label="Habits"></section>
-      <section class="panel" id="todayDue" aria-label="Deadlines and reminders"></section>
     </div>
   </div>
 
@@ -615,9 +608,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <div class="panel-h"><h2>Special days</h2><button type="button" class="mini" id="specAdd">+ add</button></div>
       <div id="specs"></div>
     </section>
-    <section class="panel" aria-label="New task">
-      <div class="panel-h"><h2>Tasks</h2></div>
-      <div class="addrow">
+    <section class="panel" aria-label="Tasks">
+      <div id="todoBox"></div>
+      <div class="addrow" style="margin-top:8px">
         <input class="inp" id="tdText" placeholder="what needs doing?" aria-label="New task" enterkeyhint="done" maxlength="200">
         <button type="button" class="chip on" id="tdAdd">add</button>
       </div>
@@ -627,8 +620,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         <select class="inp" id="tdAt" aria-label="Deadline"></select>
       </div>
     </section>
-    <section class="panel" id="todoBox" aria-label="Tasks"></section>
-    <p class="hint" id="todoHint" style="padding:0 4px"></p>
+    <section class="panel" id="habitsBox" aria-label="Habits"></section>
+    <p class="hint" id="todoHint" hidden></p>
   </div>
 
   <!-- MONEY -->
@@ -655,6 +648,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <div class="week" id="week"></div>
       <div class="badges" id="badges"></div>
       <div class="xphow" id="xpHow" hidden></div>
+      <div class="small" id="xpMore" style="margin-top:8px"></div>
     </section>
     <section class="card" aria-label="Look">
       <div class="panel-h"><h2>Theme</h2></div>
@@ -669,6 +663,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <button type="button" class="menu-row" data-go="inbox"><span class="ic">📥</span>Inbox<span class="n2" id="nInboxRow"></span></button>
       <button type="button" class="menu-row" data-go="gym"><span class="ic">🏋️<b class="bdot" id="runDotGym" hidden></b></span>Gym<span class="n2" id="nGymRow"></span></button>
       <button type="button" class="menu-row" data-go="work"><span class="ic">💼<b class="bdot" id="runDotWork" hidden></b></span>Work<span class="n2" id="nWorkRow"></span></button>
+      <button type="button" class="menu-row" id="macRow"><span class="ic">💻</span>Mac<span class="n2" id="macN">…</span></button>
       <button type="button" class="menu-row" id="exportBtn"><span class="ic">📤</span>Export data<span class="n2" id="exportN">MD + CSV</span></button>
       <button type="button" class="menu-row" id="openSettings"><span class="ic">⚙️</span>Settings</button>
     </section>
@@ -728,12 +723,13 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     <div class="sheet-body" style="gap:14px">
       <div class="seg" id="addSeg" role="radiogroup" aria-label="What to add">
         <button type="button" role="radio" data-add="idea" aria-checked="true">Idea</button>
-        <button type="button" role="radio" data-add="task" aria-checked="false">Task</button>
+        <button type="button" role="radio" data-add="todo" aria-checked="false">To-do</button>
         <button type="button" role="radio" data-add="shift" aria-checked="false">Shift</button>
         <button type="button" role="radio" data-add="expense" aria-checked="false">Expense</button>
       </div>
       <section class="compose" id="compose" data-kind="idea" aria-label="New entry">
         <div class="kinds2" id="kinds2"><span>or:</span>
+          <button type="button" class="chip" data-kind="task" aria-checked="false">for the Mac</button>
           <button type="button" class="chip" data-kind="note" aria-checked="false">note</button>
           <button type="button" class="chip" data-kind="ask" aria-checked="false">ask Jarvis</button>
         </div>
@@ -752,6 +748,16 @@ button.st.yes { color: var(--bg); background: var(--mint); }
           </div>
           <button type="button" class="send" id="send">Send</button>
         </div>
+      </section>
+      <section class="compose" id="addTodo" hidden aria-label="New to-do">
+        <input class="inp" id="ttText" placeholder="what needs doing?" maxlength="200" aria-label="To-do" enterkeyhint="done">
+        <div class="chips">
+          <button type="button" class="chip" id="ttToday" aria-pressed="true">today</button>
+          <button type="button" class="chip" id="ttTmrw" aria-pressed="false">tmrw</button>
+          <select class="inp" id="ttAt" aria-label="Deadline" style="width:auto"></select>
+        </div>
+        <p class="hint">Not ticked by the deadline → the bot pings you till it’s done.</p>
+        <button type="button" class="cta" id="ttSave">Add to-do</button>
       </section>
       <section class="compose" id="addShift" hidden aria-label="New shift">
         <div class="chips" id="asDays"></div>
@@ -1477,6 +1483,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var busyMac = macWorking() || !!data.run_request;
     run.disabled = busyMac;
     run.textContent = macWorking() ? 'working…' : data.run_request ? 'queued…' : '▶ Let’s go';
+    // на Home карточка только когда Mac нужен: есть что разобрать или он уже работает
+    $('tileMac').hidden = !(busyMac || data.waiting.length);
+    $('macN').textContent = big.textContent.replace(/^[●○⏳]\s*/, '') + (busyMac ? '' : macOnline() ? ' · ▶ Let’s go' : '');
   }
 
   function runMac() {
@@ -1829,15 +1838,15 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   function onComposeBack() { closeCompose(); }
   // ＋ — одно окно: Idea / Task (старый compose с файлами, проектами и сроком), Shift, Expense
   var addMode = 'idea';
-  var ADD_PH = { idea: 'what’s on your mind?', task: 'what should the Mac do?' };
+  var ADD_PH = { idea: 'what’s on your mind?', task: 'what should the Mac do?', note: 'save it to Jarvis' };
   function setAdd(m) {
-    addMode = ['idea', 'task', 'shift', 'expense'].indexOf(m) !== -1 ? m : 'idea';
+    addMode = ['idea', 'todo', 'shift', 'expense'].indexOf(m) !== -1 ? m : 'idea';
     store('mj-add', addMode);
     document.querySelectorAll('#addSeg [data-add]').forEach(function (b) {
-      b.setAttribute('aria-checked', b.dataset.add === addMode && !(addMode === 'idea' && (kind === 'note' || kind === 'ask')) ? 'true' : 'false');
+      b.setAttribute('aria-checked', b.dataset.add === addMode ? 'true' : 'false');
     });
-    var entry = addMode === 'idea' || addMode === 'task';
-    $('compose').hidden = !entry;
+    $('compose').hidden = addMode !== 'idea';
+    $('addTodo').hidden = addMode !== 'todo';
     $('addShift').hidden = addMode !== 'shift';
     $('addExpense').hidden = addMode !== 'expense';
     if (addMode === 'shift') renderAddShift();
@@ -1850,9 +1859,10 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     document.body.classList.add('locked');
     try { tg.BackButton.onClick(onComposeBack); tg.BackButton.show(); } catch (e) {}
     impact('medium');
-    if (typeof mode === 'string') { if (mode === 'idea' || mode === 'task') setKind(mode); setAdd(mode); }
+    if (typeof mode === 'string') { if (mode === 'idea') setKind('idea'); setAdd(mode); }
     else setAdd(addMode);
-    if (addMode === 'idea' || addMode === 'task') setTimeout(function () { note.focus(); grow(); }, 380);
+    if (addMode === 'idea') setTimeout(function () { note.focus(); grow(); }, 380);
+    if (addMode === 'todo') setTimeout(function () { $('ttText').focus(); }, 380);
     if (addMode === 'expense') setTimeout(function () { $('exAmount').focus(); }, 380);
   }
   function closeCompose() {
@@ -1880,9 +1890,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     document.querySelectorAll('#kinds2 [data-kind]').forEach(function (x) {
       x.setAttribute('aria-checked', x.dataset.kind === kind ? 'true' : 'false');
     });
-    if (kind === 'idea' || kind === 'task') { if (addMode !== kind) setAdd(kind); }
-    else if (addMode !== 'idea' && addMode !== 'task') setAdd('idea');
-    else setAdd(addMode);
+    setAdd('idea'); // idea, «for the Mac», note и ask — всё во вкладке Idea
   }
 
   function renderTemplates() {
@@ -2440,7 +2448,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     } catch (e) {}
     $('xpChip').hidden = view !== 'home';
     $('monthNav').hidden = view !== 'plan' && view !== 'money';
-    $('refresh').hidden = view === 'home';
+    $('refresh').hidden = true; // обновляется само: при открытии и раз в минуту
     if (view === 'gym' || view === 'work') { renderRun(); renderLists(); renderAuto(); renderProg(); }
     if (view === 'home') renderHome(true);
     if (view === 'plan') renderPlan();
@@ -2479,7 +2487,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if (view === 'home') {
       title = homeTitle();
       var tz = settings.tz || 'Asia/Bishkek';
-      sub = greeting() + ' · ' + tzLabel(tz) + ' ' + timeIn(tz);
+      sub = greeting();
     }
     else if (view === 'plan' || view === 'money') { title = view === 'plan' ? MONTHS_FULL[mMonth.m] + (mMonth.y !== new Date().getFullYear() ? ' ' + mMonth.y : '') : 'Money'; sub = monthSub(view); }
     else if (view === 'more') sub = dela.xp ? 'level ' + dela.xp.level + ' · ' + dela.xp.rank : '';
@@ -2498,43 +2506,13 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var n = data.waiting.length + (data.questions || []).length;
     $('inboxBadge').hidden = !n;
     $('inboxBadge').textContent = n > 99 ? '99+' : String(n);
-    var st = todoStats(), open = st.total - st.done + st.before;
-    $('tasksBadge').hidden = !open;
-    $('tasksBadge').textContent = open > 99 ? '99+' : String(open);
-    $('tasksBadge').classList.toggle('late', !!st.late);
+    var st = todoStats(); // на Plan — только просроченные дела
+    $('tasksBadge').hidden = !st.late;
+    $('tasksBadge').textContent = st.late > 99 ? '99+' : String(st.late);
   }
 
   // «Сегодня»: сроки задач и чек-листы, которые запланированы на сегодня
-  function renderToday() {
-    var box = $('todayDue');
-    box.textContent = '';
-    var h = el('div', 'panel-h');
-    h.appendChild(el('h2', '', 'Deadlines & reminders'));
-    box.appendChild(h);
-    var rows = [];
-    var soon = Date.now() + 3 * 86400000;
-    data.waiting.concat(data.archive.filter(function (i) { return i.status === 'synced'; })).forEach(function (it) {
-      if (!it.due_at) return;
-      var t = new Date(it.due_at).getTime();
-      if (t > Date.now() - 3600000 && t < soon) rows.push({ t: t, text: it.title, when: '⏰ ' + when(it.due_at), color: (KIND[it.kind] || KIND.note).color });
-    });
-    var wd = new Date().getDay() || 7;
-    dela.lists.forEach(function (l) {
-      if (!l.remind || l.remind.days.indexOf(wd) === -1) return;
-      var d = new Date(); d.setHours(l.remind.hour, l.remind.minute, 0, 0);
-      rows.push({ t: d.getTime(), text: l.title, when: 'today ' + pad(l.remind.hour) + ':' + pad(l.remind.minute), color: 'var(--ok)', list: l });
-    });
-    rows.sort(function (a, b) { return a.t - b.t; });
-    if (!rows.length) { box.appendChild(el('p', 'hint', 'Nothing due in the next 3 days. Touch grass 🌱')); return; }
-    rows.slice(0, 6).forEach(function (r) {
-      var row = el('div', 'due-row');
-      row.appendChild(dot(r.color));
-      row.appendChild(el('span', 'dt', r.text));
-      row.appendChild(el('span', 'dw', r.when));
-      if (r.list && !run) row.appendChild(btn('mini go', '▶', function () { startList(r.list); }));
-      box.appendChild(row);
-    });
-  }
+  function renderToday() {} // сроки теперь в Today на Home
 
   function loadDela() {
     return call('/dela').then(function (j) {
@@ -2635,7 +2613,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     box.textContent = '';
     var today = localDay(), st = todoStats();
     var h = el('div', 'panel-h');
-    h.appendChild(el('h2', '', 'Today · ' + st.done + '/' + st.total));
+    h.appendChild(el('h2', '', 'Tasks' + (st.total ? ' · ' + st.done + '/' + st.total + ' today' : '')));
     if (dela.todos.some(function (t) { return t.day >= today || !t.done_at; })) {
       h.appendChild(btn('mini', todoEdit ? 'done' : 'edit', function () { todoEdit = !todoEdit; renderTodos(); }));
     }
@@ -2714,7 +2692,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var day = todoDay === 'tmrw' ? dayShift(localDay(), 1) : localDay(), at = $('tdAt').value || null;
     $('tdAdd').disabled = true;
     call('/todo/save', { text: text, day: day, at: at }).then(function (j) {
-      dela.todos.push(j.todo);
+      if (!dela.todos.some(function (x) { return x.id === j.todo.id; })) dela.todos.push(j.todo); // без дубля, если /dela успел принести его раньше
       $('tdText').value = '';
       haptic('success');
       if (todoDay === 'today' && todoDeadline(j.todo) <= Date.now()) toast('that time’s already gone — bot’s pinging you right away 💀');
@@ -2986,11 +2964,13 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       bx.appendChild(c);
     });
     $('xpHow').hidden = !xpOpen;
+    $('week').hidden = !xpOpen; $('badges').hidden = !xpOpen; // неделя и бейджи — по тапу
+    $('xpMore').textContent = xpOpen ? 'tap to fold' : 'tap for the week, badges and how XP works';
     $('xpHow').textContent = 'Task ✓ +10 (+5 if before the deadline) · all tasks of the day +25 · habit +5 · checklist +25 · shift logged +5 · bill paid +5 · entry via ＋ +10 · combo x2/x3 within 8 s. ' +
       'Streak = days in a row you did at least one. Best: ' + x.best + ' · total ' + nf(x.xp) + ' XP. ' +
       'Ranks: NPC → rookie → lowkey grinding → him → built different → main character → goated → final boss.';
   }
-  $('lvlCard').addEventListener('click', function () { xpOpen = !xpOpen; tap(); renderMore(false); });
+  $('lvlCard').addEventListener('click', function () { xpOpen = !xpOpen; tap(); renderMore(xpOpen); });
 
   // ================= ДЕНЬГИ, СМЕНЫ, ОСОБЫЕ ДНИ =================
   // Данные лежат в Supabase (jobs, shifts, payments, payouts, specials); здесь только показ и правки.
@@ -3285,12 +3265,6 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       $('bEarnCap').textContent = 'earned this month';
       isl.setAttribute('aria-label', 'Day off, open Plan');
     }
-    var nu = nextUp(agenda), h = nowH();
-    if (nu) {
-      var d = Math.max(0, nu.h - h);
-      $('nuTxt').textContent = nu.t; $('nuBar').style.background = COL[nu.k];
-      $('nuTime').textContent = hm(nu.h) + ' · in ' + durTxt(d);
-    } else { $('nuTxt').textContent = 'Nothing left today'; $('nuTime').textContent = ''; $('nuBar').style.background = 'var(--dim)'; }
     if (m) {
       $('mcEarn').textContent = kc(m.earned);
       $('mcKeep').textContent = 'keep ~' + kc(m.keep);
@@ -3365,41 +3339,53 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     box.textContent = '';
     var h = el('div', 'panel-h'), st = todoStats();
     h.appendChild(el('h2', '', 'Today' + (st.total ? ' · ' + st.done + '/' + st.total : '')));
-    h.appendChild(btn('mini', '+ task', function () { tap(); selectView('plan'); setTimeout(function () { $('tdText').focus(); }, 80); }));
+    h.appendChild(btn('mini', '+ to-do', function () { tap(); openCompose('todo'); }));
     box.appendChild(h);
-    var rows = agenda.filter(function (e) { return !e.list; });
-    if (!rows.length) { box.appendChild(el('p', 'hint', delaLoaded ? 'Nothing on the list. Add a task — bot keeps pinging till you tick it.' : 'loading…')); return; }
+    var rows = agenda.slice(), today = localDay();
+    dela.habits.forEach(function (x) { rows.push({ h: null, t: x.title, k: 'task', done: !!marksOf(x.id)[today], habit: x }); });
+    if (!rows.length) { box.appendChild(el('p', 'hint', delaLoaded ? 'Nothing on the list. Hit ＋ → To-do — bot keeps pinging till you tick it.' : 'loading…')); return; }
     rows.forEach(function (e) {
       var r = el('div', 'todo' + (e.done ? ' done' : ''));
-      if (e.todo || e.bill) {
+      if (e.todo || e.bill || e.habit) {
         var c = btn('chk' + (e.done ? ' on' : ''), '');
         c.innerHTML = CHECK_SVG;
         c.setAttribute('aria-label', e.t + (e.done ? ': done' : ': not yet'));
         c.addEventListener('click', function (ev) {
           ev.stopPropagation();
           if (e.todo) toggleTodo(e.todo);
+          else if (e.habit) markHabit(e.habit, !e.done);
           else togglePaid(e.bill, c);
         });
         r.appendChild(c);
       } else r.appendChild(dot(COL[e.k]));
-      var tt = el('span', 't', e.t);
+      var tt = el('span', 't', (e.habit ? '🔁 ' : '') + e.t);
       r.appendChild(tt);
-      var tm = el('span', 'tm');
-      var d = el('i', 'dot'); d.style.background = COL[e.k]; d.style.width = d.style.height = '6px';
-      tm.appendChild(d);
-      tm.appendChild(document.createTextNode(e.h != null ? hm(e.h) : e.note || ''));
-      r.appendChild(tm);
+      if (e.list && !e.done && !run) {
+        r.appendChild(btn('mini go', '▶', function () { startList(e.list); }));
+      } else {
+        var tm = el('span', 'tm');
+        if (e.habit) {
+          var stv = streak(marksOf(e.habit.id));
+          tm.textContent = stv ? '🔥' + stv : 'habit';
+        } else {
+          var d = el('i', 'dot'); d.style.background = COL[e.k]; d.style.width = d.style.height = '6px';
+          tm.appendChild(d);
+          tm.appendChild(document.createTextNode(e.h != null ? hm(e.h) : e.note || ''));
+        }
+        r.appendChild(tm);
+      }
       if (e.todo) tt.addEventListener('click', function () { openTodoEditor(e.todo); });
       else if (e.item) tt.addEventListener('click', function () { openItemEditor(e.item); });
+      else if (e.list) tt.addEventListener('click', function () { selectView(catOf(e.list)); });
       box.appendChild(r);
     });
   }
-  $('nuCard').addEventListener('click', function () { tap(); var n = nextUp(agenda); if (n && n.todo) openTodoEditor(n.todo); else if (n && n.item) openItemEditor(n.item); else $('homeTodos').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('tmCard').addEventListener('click', function () { tap(); openDay(dayShift(localDay(), 1)); });
   function renderHome(animate) { drawDial(animate); renderTomorrow(); renderHomeTodos(); }
   function renderHomeLive() { if (view !== 'home') return; drawDial(false); renderTomorrow(); renderHomeTodos(); }
 
   // ================= PLAN: календарь месяца =================
+  var specAll = false;
   function renderPlan() {
     var ds = mview, ym = viewYm(), cal = $('cal'), today = localDay();
     renderPageHead();
@@ -3438,11 +3424,14 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     // список особых дней
     var box = $('specs'), keys = Object.keys(spec).sort(), from = ym === curYm() ? today : ym > curYm() ? '0' : '9';
     box.textContent = '';
-    var any = false;
+    var any = false, shown = 0, total = 0;
+    keys.forEach(function (day) { if (!(day < from && ym === curYm())) total += spec[day].length; });
     keys.forEach(function (day) {
       if (day < from && ym === curYm()) return;
       spec[day].forEach(function (x) {
         any = true;
+        if (!specAll && shown >= 5) return; // ближайшие 5, остальные по «Show all»
+        shown++;
         var r = el('div', 'spec'), dd = dayDate(day), dt = el('div', 'dt', String(dd.getDate()));
         dt.appendChild(el('small', '', WD_SHORT[dd.getDay()]));
         r.appendChild(dt);
@@ -3459,6 +3448,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       });
     });
     if (!any) box.appendChild(el('p', 'hint', ym < curYm() ? 'That month’s history.' : 'Nothing special coming up. Add events, paydays or bills.'));
+    if (total > 5) box.appendChild(btn('chip ghost', specAll ? 'Show less' : 'Show all · ' + total, function () { specAll = !specAll; tap(); renderPlan(); }));
   }
 
   // шторка дня: особые дни, выбор работы и смены
@@ -3825,6 +3815,31 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     saveShift(asPick.day, asPick.j, asPick.k, asPick.start, asPick.end, false, $('asSave'));
   });
 
+  var ttDay = 'today';
+  (function initAddTodo() {
+    var sel = $('ttAt');
+    sel.appendChild(new Option('by 18:00', ''));
+    for (var m = 6 * 60; m < 24 * 60; m += 30) sel.appendChild(new Option('by ' + pad(Math.floor(m / 60)) + ':' + pad(m % 60), pad(Math.floor(m / 60)) + ':' + pad(m % 60)));
+    function sync() { $('ttToday').setAttribute('aria-pressed', ttDay === 'today' ? 'true' : 'false'); $('ttTmrw').setAttribute('aria-pressed', ttDay === 'tmrw' ? 'true' : 'false'); sel.options[0].textContent = 'by ' + defAt(); }
+    $('ttToday').addEventListener('click', function () { ttDay = 'today'; tap(); sync(); });
+    $('ttTmrw').addEventListener('click', function () { ttDay = 'tmrw'; tap(); sync(); });
+    $('ttText').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('ttSave').click(); } });
+    $('ttSave').addEventListener('click', function () {
+      var text = $('ttText').value.trim();
+      if (!text) { $('ttText').focus(); toast('what needs doing?'); return; }
+      var day = ttDay === 'tmrw' ? dayShift(localDay(), 1) : localDay();
+      $('ttSave').disabled = true;
+      call('/todo/save', { text: text, day: day, at: sel.value || null }).then(function (j) {
+        if (!dela.todos.some(function (x) { return x.id === j.todo.id; })) dela.todos.push(j.todo); // без дубля, если /dela успел принести его раньше
+        $('ttText').value = '';
+        closeCompose(); haptic('success');
+        toast(ttDay === 'today' && todoDeadline(j.todo) <= Date.now() ? 'that time’s already gone — bot’s pinging you right away 💀' : pick(['bet, added ✓', 'locked in ✓ don’t fumble it', 'added. you got this 👑']));
+        renderTodoAll(); renderPinned();
+      }).catch(function (e) { toast(e.message, true); }).then(function () { $('ttSave').disabled = false; });
+    });
+    sync();
+  })();
+
   var exRec = false;
   (function () { for (var d = 1; d <= 31; d++) $('exDue').appendChild(new Option(String(d), String(d))); $('exDue').value = '15'; })();
   function renderAddExpense() {
@@ -3977,6 +3992,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if (done) dela.marks.push({ habit_id: x.id, day: day });
     else dela.marks = dela.marks.filter(function (m) { return !(m.habit_id === x.id && m.day === day); });
     if (done) { haptic('success'); toast(say('habit') + ' · +5 XP'); xpFrom(null, 5); } else { tap(); bumpXp(-5); }
+    renderHomeLive();
     renderHabits(); renderTiles();
     call('/habit/mark', { id: x.id, day: day, done: done }).catch(function (e) { toast(say('oops', { e: e.message }), true); loadDela(); });
   }
@@ -4690,6 +4706,12 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     });
   });
   $('backBtn').addEventListener('click', function () { tap(); selectView(subFrom); });
+  $('macRow').addEventListener('click', function () {
+    tap();
+    if (macWorking() || data.run_request) { TILE.tileMac(); return; }
+    if (!macOnline()) { TILE.tileMac(); return; }
+    runMac();
+  });
   $('exportBtn').addEventListener('click', function () {
     var b = $('exportBtn');
     if (b.disabled) return;
@@ -4713,9 +4735,10 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   document.querySelectorAll('#addSeg [data-add]').forEach(function (b) {
     b.addEventListener('click', function () {
       var m = b.dataset.add;
-      if (m === 'idea' || m === 'task') setKind(m); else setAdd(m);
+      if (m === 'idea') { if (addMode !== 'idea') setAdd('idea'); else setKind('idea'); } else setAdd(m);
       tap();
-      if (m === 'idea' || m === 'task') note.focus();
+      if (m === 'idea') note.focus();
+      if (m === 'todo') $('ttText').focus();
     });
   });
   document.querySelectorAll('.tabs [role="tab"]').forEach(function (b) {
