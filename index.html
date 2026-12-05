@@ -510,6 +510,11 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 .tblh b { font-size: 16px; font-weight: 600; }
 .bigseg { margin-top: 10px; }
 .bigseg button { height: 46px; font-size: 15px; font-weight: 600; }
+.setmenu .menu-row .sm { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.setmenu .menu-row .sm b { font-weight: 500; }
+.setmenu .menu-row .sm small { font-size: 12.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.setmenu .menu-row .n2 { flex: none; max-width: none; font-size: 18px; }
+.setpage { display: flex; flex-direction: column; gap: 18px; }
 /* Цели и графики */
 .goal { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .tblh + .goal { border-top: 0; }
@@ -686,7 +691,6 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <button type="button" class="menu-row" data-go="inbox"><span class="ic">📥</span>Inbox<span class="n2" id="nInboxRow"></span></button>
       <button type="button" class="menu-row" data-go="gym"><span class="ic">🏋️<b class="bdot" id="runDotGym" hidden></b></span>Gym<span class="n2" id="nGymRow"></span></button>
       <button type="button" class="menu-row" data-go="work"><span class="ic">💼<b class="bdot" id="runDotWork" hidden></b></span>Work<span class="n2" id="nWorkRow"></span></button>
-      <button type="button" class="menu-row" id="macRow"><span class="ic">💻</span>Mac<span class="n2" id="macN">…</span></button>
       <button type="button" class="menu-row" id="exportBtn"><span class="ic">📤</span>Export data<span class="n2" id="exportN">MD + CSV</span></button>
       <button type="button" class="menu-row" id="openSettings"><span class="ic">⚙️</span>Settings</button>
     </section>
@@ -752,7 +756,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       </div>
       <section class="compose" id="compose" data-kind="idea" aria-label="New entry">
         <div class="kinds2" id="kinds2"><span>or:</span>
-          <button type="button" class="chip" data-kind="task" aria-checked="false">for the Mac</button>
+          <button type="button" class="chip" data-kind="task" aria-checked="false">for Claude</button>
           <button type="button" class="chip" data-kind="note" aria-checked="false">note</button>
           <button type="button" class="chip" data-kind="ask" aria-checked="false">ask Jarvis</button>
         </div>
@@ -761,7 +765,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         <div class="chips" id="templates" aria-label="Quick start"></div>
         <div class="chips" id="projects" aria-label="Project"></div>
         <div class="chips" id="approveRow" hidden>
-          <button type="button" class="chip" id="approveNew" aria-pressed="false">✓ Mac handles it solo</button>
+          <button type="button" class="chip" id="approveNew" aria-pressed="false">✓ Claude does it on its own</button>
         </div>
         <div class="picked" id="picked" hidden></div>
         <div class="actions">
@@ -869,6 +873,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   <div class="sheet-panel">
     <div class="sheet-head">
       <div>
+        <button type="button" class="back" id="setBack" hidden>‹ Settings</button>
         <h2 id="sheetTitle">Settings</h2>
         <div class="saved" id="saveState" aria-live="polite">autosaves</div>
       </div>
@@ -876,144 +881,138 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     </div>
 
     <div class="sheet-body">
-      <section>
-        <h3>Money · jobs</h3>
+      <!-- меню разделов: у каждого видно, что сейчас включено -->
+      <section class="card menu setmenu" id="setMenu">
+        <button type="button" class="menu-row" data-page="jobs"><span class="ic">💼</span><span class="sm"><b>Jobs &amp; pay</b><small id="sumJobs"></small></span><span class="n2">›</span></button>
+        <button type="button" class="menu-row" data-page="remind"><span class="ic">🔔</span><span class="sm"><b>Reminders</b><small id="sumRemind"></small></span><span class="n2">›</span></button>
+        <button type="button" class="menu-row" data-page="city"><span class="ic">🌍</span><span class="sm"><b>City &amp; time</b><small id="sumCity"></small></span><span class="n2">›</span></button>
+        <button type="button" class="menu-row" data-page="projects"><span class="ic">🗂</span><span class="sm"><b>Projects &amp; quick buttons</b><small id="sumProjects"></small></span><span class="n2">›</span></button>
+        <button type="button" class="menu-row" data-page="auto"><span class="ic">🤖</span><span class="sm"><b>Autopilot</b><small id="sumAuto"></small></span><span class="n2">›</span></button>
+      </section>
+
+      <div class="setpage" data-page="jobs" hidden>
+        <p class="hint">Pay for each shift = hours × rate on that day. Change a rate from a chosen day — older months stay as they were.</p>
         <div class="stack" id="jobsEdit"></div>
-        <p class="hint" style="margin-top:8px">Shift pay = hours × rate on the shift’s date. A new rate counts from the day you pick, older months stay as they were.</p>
-      </section>
+      </div>
 
-      <section>
-        <h3>Money reminders</h3>
-        <div class="box">
-          <div class="setrow">
-            <span id="mrLabel">Bot reminds me about money</span>
-            <button type="button" class="switch" id="mrOn" role="switch" aria-checked="true" aria-labelledby="mrLabel"></button>
+      <div class="setpage" data-page="remind" hidden>
+        <p class="hint">What the bot sends you and when. Times follow your city (🌍 City &amp; time).</p>
+        <section>
+          <h3>Morning brief</h3>
+          <div class="box">
+            <div class="setrow"><span id="digestLabel">Every morning: your day at a glance</span><button type="button" class="switch" id="digestOn" role="switch" aria-checked="true" aria-labelledby="digestLabel"></button></div>
+            <div id="digestMore" class="setrow"><label for="digestHour">At</label><select class="inp" id="digestHour"></select></div>
           </div>
-          <div id="mrMore" class="stack" style="gap:10px">
-            <div class="setrow"><label for="mrHour">At</label><select class="inp" id="mrHour"></select></div>
-            <div class="setrow"><label for="mrDays">Bills, days before due</label><select class="inp" id="mrDays"></select></div>
-          </div>
-          <p class="hint">Unpaid bill N days before and on the due day (with a ✅ paid button), payday “how much landed?”, and a month recap on the last day at your daily-recap hour.</p>
-        </div>
-      </section>
-
-      <section>
-        <h3>Morning brief</h3>
-        <div class="box">
-          <div class="setrow">
-            <span id="digestLabel">Send it every morning</span>
-            <button type="button" class="switch" id="digestOn" role="switch" aria-checked="true" aria-labelledby="digestLabel"></button>
-          </div>
-          <div id="digestMore" class="stack" style="gap:10px">
-            <div class="setrow">
-              <label for="digestHour">At</label>
-              <select class="inp" id="digestHour"></select>
-            </div>
-            <div>
-              <div class="setrow" style="min-height:0;margin-bottom:8px"><span>City</span><span class="hint" id="cityNow"></span></div>
-              <div class="chips" id="cities"></div>
-            </div>
-            <div class="stack" id="cityAdd" style="gap:8px" hidden>
-              <input type="search" class="inp" id="citySearch" placeholder="London, Almaty, Dubai…" aria-label="Find a city">
-              <div class="results" id="cityResults"></div>
-            </div>
-            <button type="button" class="chip ghost" id="citySuggest" hidden></button>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h3>Tasks</h3>
-        <div class="box">
-          <div class="setrow">
-            <span id="nagLabel">Bot pings me till it’s done</span>
-            <button type="button" class="switch" id="nagOn" role="switch" aria-checked="true" aria-labelledby="nagLabel"></button>
-          </div>
-          <div class="setrow"><label for="nagHour">Default deadline</label><select class="inp" id="nagHour"></select></div>
-          <div id="nagMore" class="stack" style="gap:10px">
-            <div class="setrow"><label for="nagEvery">Ping every</label><select class="inp" id="nagEvery"></select></div>
-            <div class="setrow">
-              <span>Quiet hours</span>
-              <span class="addrow"><select class="inp" id="nagQf" aria-label="Quiet from"></select><select class="inp" id="nagQt" aria-label="Quiet till"></select></span>
+        </section>
+        <section>
+          <h3>Tasks</h3>
+          <div class="box">
+            <div class="setrow"><label for="nagHour">Deadline if no time is set</label><select class="inp" id="nagHour"></select></div>
+            <div class="setrow"><span id="nagLabel">Ping me till it’s ticked</span><button type="button" class="switch" id="nagOn" role="switch" aria-checked="true" aria-labelledby="nagLabel"></button></div>
+            <div id="nagMore" class="stack" style="gap:10px">
+              <div class="setrow"><label for="nagEvery">Ping every</label><select class="inp" id="nagEvery"></select></div>
+              <div class="setrow"><span>Quiet hours</span><span class="addrow"><select class="inp" id="nagQf" aria-label="Quiet from"></select><select class="inp" id="nagQt" aria-label="Quiet till"></select></span></div>
             </div>
           </div>
-          <p class="hint">Task not ticked by its deadline → the bot pings you with a ✅ button, again and again, till you do it. No time set = default deadline. Quiet hours = no pings.</p>
-        </div>
-      </section>
-
-      <section>
-        <h3>Projects</h3>
-        <div class="box">
-          <div class="chips" id="projList"></div>
-          <div class="addrow" id="projAddRow" hidden>
-            <input class="inp" id="projNew" placeholder="name" aria-label="New project" enterkeyhint="done" autocapitalize="none">
-            <button type="button" class="chip on" id="projAdd">add</button>
-          </div>
-          <p class="hint">Project chips show up when you write. Tag an entry and Claude drops it into that project’s folder in Jarvis.</p>
-        </div>
-      </section>
-
-      <section>
-        <h3>Quick start</h3>
-        <div class="box">
-          <div class="stack" id="tplList" style="gap:6px"></div>
-          <div class="stack" id="tplForm" style="gap:8px" hidden>
-            <input class="inp" id="tplLabel" placeholder="e.g. buy" aria-label="Name" enterkeyhint="done">
-            <div class="chips" id="tplKind" role="radiogroup" aria-label="Type"></div>
-            <div class="setrow"><label for="tplTag">Project</label><select class="inp" id="tplTag"></select></div>
-            <button type="button" class="chip on" id="tplAdd" style="align-self:flex-start">add</button>
-          </div>
-          <button type="button" class="chip ghost" id="tplOpen" style="align-self:flex-start">+ button</button>
-          <p class="hint">Buttons above the text box. Tap “buy” — boom, a “Buy: …” task with the right project.</p>
-        </div>
-      </section>
-
-      <section>
-        <h3>On autopilot</h3>
-        <div class="box">
-          <div class="setrow">
-            <span id="reviewLabel">Weekly idea check</span>
-            <button type="button" class="switch" id="reviewOn" role="switch" aria-checked="true" aria-labelledby="reviewLabel"></button>
-          </div>
-          <div class="setrow" id="reviewMore">
-            <span>When</span>
-            <span class="addrow"><select class="inp" id="reviewDay" aria-label="Review day"></select><select class="inp" id="reviewHour" aria-label="Review hour"></select></span>
-          </div>
-          <div class="setrow">
-            <span id="eveLabel">Daily recap + habits</span>
-            <button type="button" class="switch" id="eveOn" role="switch" aria-checked="true" aria-labelledby="eveLabel"></button>
-          </div>
-          <div class="setrow" id="eveMore"><span>At</span><select class="inp" id="eveHour" aria-label="Recap hour"></select></div>
-          <div class="setrow">
-            <span id="wkLabel">Weekly recap + roast</span>
-            <button type="button" class="switch" id="wkOn" role="switch" aria-checked="true" aria-labelledby="wkLabel"></button>
-          </div>
-          <div class="setrow" id="wkMore">
-            <span>When</span>
-            <span class="addrow"><select class="inp" id="wkDay" aria-label="Recap day"></select><select class="inp" id="wkHour" aria-label="Recap hour"></select></span>
-          </div>
-          <div class="setrow">
-            <span id="lrLabel">Claude’s checklist tips</span>
-            <button type="button" class="switch" id="lrOn" role="switch" aria-checked="true" aria-labelledby="lrLabel"></button>
-          </div>
-          <div class="setrow" id="lrMore">
-            <span>When</span>
-            <span class="addrow"><select class="inp" id="lrDay" aria-label="Tips day"></select><select class="inp" id="lrHour" aria-label="Tips hour"></select></span>
-          </div>
-          <div class="stack" id="schedList" style="gap:6px"></div>
-          <div class="stack" id="schedForm" style="gap:8px" hidden>
-            <textarea class="inp" id="schedText" rows="2" placeholder="e.g. sum up Kyrgyzstan travel news" aria-label="What to do"></textarea>
-            <div class="chips" id="schedDays" aria-label="Days"></div>
-            <div class="setrow">
-              <span>At</span>
-              <span class="addrow"><select class="inp" id="schedHour" aria-label="Hour"></select><select class="inp" id="schedMin" aria-label="Minutes"></select></span>
+        </section>
+        <section>
+          <h3>Money</h3>
+          <div class="box">
+            <div class="setrow"><span id="mrLabel">Bills due, payday, month recap</span><button type="button" class="switch" id="mrOn" role="switch" aria-checked="true" aria-labelledby="mrLabel"></button></div>
+            <div id="mrMore" class="stack" style="gap:10px">
+              <div class="setrow"><label for="mrHour">At</label><select class="inp" id="mrHour"></select></div>
+              <div class="setrow"><label for="mrDays">Remind about a bill</label><select class="inp" id="mrDays"></select></div>
             </div>
-            <button type="button" class="chip on" id="schedAdd" style="align-self:flex-start">add</button>
           </div>
-          <button type="button" class="chip ghost" id="schedOpen" style="align-self:flex-start">+ scheduled task</button>
-          <p class="hint">At that time the cloud drops a ✓ task and pings the Mac. Mac asleep? It’ll do it when it wakes up. Time follows your morning-brief city. Every run eats Claude limits.</p>
+        </section>
+        <section>
+          <h3>Recaps</h3>
+          <div class="box">
+            <div class="setrow"><span id="eveLabel">Daily recap + habits</span><button type="button" class="switch" id="eveOn" role="switch" aria-checked="true" aria-labelledby="eveLabel"></button></div>
+            <div class="setrow" id="eveMore"><span>At</span><select class="inp" id="eveHour" aria-label="Recap hour"></select></div>
+            <div class="setrow"><span id="wkLabel">Weekly recap + roast</span><button type="button" class="switch" id="wkOn" role="switch" aria-checked="true" aria-labelledby="wkLabel"></button></div>
+            <div class="setrow" id="wkMore"><span>When</span><span class="addrow"><select class="inp" id="wkDay" aria-label="Recap day"></select><select class="inp" id="wkHour" aria-label="Recap hour"></select></span></div>
+          </div>
+        </section>
+      </div>
+
+      <div class="setpage" data-page="city" hidden>
+        <p class="hint">All times in the app and the bot follow this city.</p>
+        <div class="box">
+          <div class="setrow" style="min-height:0"><span>Your city</span><span class="hint" id="cityNow"></span></div>
+          <div class="chips" id="cities"></div>
+          <div class="stack" id="cityAdd" style="gap:8px" hidden>
+            <input type="search" class="inp" id="citySearch" placeholder="London, Almaty, Dubai…" aria-label="Find a city">
+            <div class="results" id="cityResults"></div>
+          </div>
+          <button type="button" class="chip ghost" id="citySuggest" hidden></button>
         </div>
-      </section>
+      </div>
+
+      <div class="setpage" data-page="projects" hidden>
+        <section>
+          <h3>Projects</h3>
+          <div class="box">
+            <div class="chips" id="projList"></div>
+            <div class="addrow" id="projAddRow" hidden>
+              <input class="inp" id="projNew" placeholder="name" aria-label="New project" enterkeyhint="done" autocapitalize="none">
+              <button type="button" class="chip on" id="projAdd">add</button>
+            </div>
+            <p class="hint">Tag an entry with a project — Claude files it into that project’s folder in Jarvis.</p>
+          </div>
+        </section>
+        <section>
+          <h3>Quick buttons</h3>
+          <div class="box">
+            <div class="stack" id="tplList" style="gap:6px"></div>
+            <div class="stack" id="tplForm" style="gap:8px" hidden>
+              <input class="inp" id="tplLabel" placeholder="e.g. buy" aria-label="Name" enterkeyhint="done">
+              <div class="chips" id="tplKind" role="radiogroup" aria-label="Type"></div>
+              <div class="setrow"><label for="tplTag">Project</label><select class="inp" id="tplTag"></select></div>
+              <button type="button" class="chip on" id="tplAdd" style="align-self:flex-start">add</button>
+            </div>
+            <button type="button" class="chip ghost" id="tplOpen" style="align-self:flex-start">+ button</button>
+            <p class="hint">Buttons above the text box in ＋. Tap “buy” and you get “Buy: …” with the right project.</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="setpage" data-page="auto" hidden>
+        <p class="hint">Claude on your Mac sorts your inbox into Jarvis and does tasks. It runs by itself — no buttons. Mac asleep? It catches up when it wakes.</p>
+        <section>
+          <h3>Sort my inbox</h3>
+          <div class="seg" id="asMode" role="radiogroup" aria-label="Auto sync">
+            <button type="button" role="radio" data-as="daily" aria-checked="false">Once a day</button>
+            <button type="button" role="radio" data-as="every3" aria-checked="false">Every 3 h</button>
+            <button type="button" role="radio" data-as="manual" aria-checked="false">Only when I ask</button>
+          </div>
+          <div class="box" style="margin-top:10px" id="asHourRow"><div class="setrow"><label for="asHour">At</label><select class="inp" id="asHour"></select></div></div>
+          <p class="hint" style="margin-top:8px" id="asHint"></p>
+        </section>
+        <section>
+          <h3>Weekly from Claude</h3>
+          <div class="box">
+            <div class="setrow"><span id="reviewLabel">Honest review of my ideas</span><button type="button" class="switch" id="reviewOn" role="switch" aria-checked="true" aria-labelledby="reviewLabel"></button></div>
+            <div class="setrow" id="reviewMore"><span>When</span><span class="addrow"><select class="inp" id="reviewDay" aria-label="Review day"></select><select class="inp" id="reviewHour" aria-label="Review hour"></select></span></div>
+            <div class="setrow"><span id="lrLabel">Tips for my checklists</span><button type="button" class="switch" id="lrOn" role="switch" aria-checked="true" aria-labelledby="lrLabel"></button></div>
+            <div class="setrow" id="lrMore"><span>When</span><span class="addrow"><select class="inp" id="lrDay" aria-label="Tips day"></select><select class="inp" id="lrHour" aria-label="Tips hour"></select></span></div>
+          </div>
+        </section>
+        <section>
+          <h3>Tasks on a schedule</h3>
+          <div class="box">
+            <div class="stack" id="schedList" style="gap:6px"></div>
+            <div class="stack" id="schedForm" style="gap:8px" hidden>
+              <textarea class="inp" id="schedText" rows="2" placeholder="e.g. sum up Kyrgyzstan travel news" aria-label="What to do"></textarea>
+              <div class="chips" id="schedDays" aria-label="Days"></div>
+              <div class="setrow"><span>At</span><span class="addrow"><select class="inp" id="schedHour" aria-label="Hour"></select><select class="inp" id="schedMin" aria-label="Minutes"></select></span></div>
+              <button type="button" class="chip on" id="schedAdd" style="align-self:flex-start">add</button>
+            </div>
+            <button type="button" class="chip ghost" id="schedOpen" style="align-self:flex-start">+ scheduled task</button>
+            <p class="hint">Claude does it at that time and the report lands in Inbox. Every run uses Claude limits.</p>
+          </div>
+        </section>
+      </div>
     </div>
   </div>
 </div>
@@ -1194,9 +1193,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 
   var KIND = {
     idea: { label: 'idea', color: 'var(--neon)', hint: 'Goes to the Ideas folder and the idea board.' },
-    task: { label: 'task', color: 'var(--pulse)', hint: 'With ✓ the Mac does it solo when you hit “▶ Let’s go”. No ✓ — waits till you say “sync” at the Mac.' },
+    task: { label: 'task', color: 'var(--pulse)', hint: 'A job for Claude. With ✓ it does it on its own on the next autopilot run. No ✓ — waits till you sit down at the Mac.' },
     note: { label: 'note', color: 'var(--volt)', hint: 'Saved to Jarvis — Claude picks the folder.' },
-    ask: { label: 'ask', color: 'var(--warn)', hint: 'Ask about your stuff. The Mac digs through Jarvis right away — answer lands in “done”.' }
+    ask: { label: 'ask', color: 'var(--warn)', hint: 'Ask about your stuff. Claude digs through Jarvis right away — the answer lands in Inbox → done.' }
   };
   var ARCH_STATUS = { synced: ['on Mac', ''], dismissed: ['dropped', ''], done: ['done', 'done'] };
   var IDEA = { 'new': 'fresh', doing: 'on it', later: 'later', no: 'nah' };
@@ -1217,7 +1216,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   // Jarvis говорит на Gen Z сленге, и каждый раз по-разному
   var SAY = {
     sent: ['sent, it’s chillin’ in the inbox 📨', 'bet, it’s in 📨', 'yeet — sent 📨', 'sent. we move 📨'],
-    sentOk: ['sent ✓ Mac cooks it on “▶ Let’s go”', 'bet ✓ Mac handles it solo on “▶ Let’s go”'],
+    sentOk: ['sent ✓ Claude handles it on the next autopilot run', 'bet ✓ Claude’s got it on autopilot'],
     todoDone: ['W ✅', 'ate that ✅', 'cooked ✅', 'slay ✅', 'one less L ✅', 'easy dub ✅'],
     allDone: ['all tasks done today — beast mode 💪', 'clean sweep, you’re him 🐐', 'zero left. main character energy ✨', 'day = cooked. respect 🫡'],
     habit: ['ticked ✅ consistency goes hard', 'streak go brrr 🔥', 'W habit ✅', 'discipline unlocked 🔓'],
@@ -1382,7 +1381,26 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     '⧉ Copy this week → next': '⧉ Скопировать неделю → следующую', 'Nothing to copy — next week already set': 'Нечего копировать — следующая неделя уже заполнена',
     'Money reminders': 'Напоминания о деньгах', 'Bot reminds me about money': 'Бот напоминает о деньгах', 'Bills, days before due': 'Платежи: за сколько дней',
     'Unpaid bill N days before and on the due day (with a ✅ paid button), payday “how much landed?”, and a month recap on the last day at your daily-recap hour.': 'Неоплаченный платёж за N дней и в день срока (с кнопкой ✅ оплачено), в день зарплаты — «сколько пришло?», в последний день месяца — итог в час вечерней сводки.',
-    'Goals': 'Цели'
+    'Goals': 'Цели',
+    // настройки по разделам, автопилот
+    'Jobs & pay': 'Работы и ставки', 'Reminders': 'Напоминания', 'City & time': 'Город и время', 'Projects & quick buttons': 'Проекты и быстрые кнопки', 'Autopilot': 'Автопилот', '‹ Settings': '‹ Настройки',
+    'Pay for each shift = hours × rate on that day. Change a rate from a chosen day — older months stay as they were.': 'Оплата смены = часы × ставка в этот день. Ставку можно поменять с выбранного дня — прошлые месяцы не изменятся.',
+    'What the bot sends you and when. Times follow your city (🌍 City & time).': 'Что и когда присылает бот. Время — по твоему городу (🌍 Город и время).',
+    'Every morning: your day at a glance': 'Каждое утро: твой день одним взглядом', 'Deadline if no time is set': 'Срок, если время не указано', 'Ping me till it’s ticked': 'Пинговать, пока не отмечу',
+    'Money': 'Деньги', 'Bills due, payday, month recap': 'Платежи, зарплата, итог месяца', 'Remind about a bill': 'Напомнить о платеже', 'Recaps': 'Итоги',
+    'All times in the app and the bot follow this city.': 'Всё время в приложении и боте — по этому городу.', 'Your city': 'Твой город',
+    'Tag an entry with a project — Claude files it into that project’s folder in Jarvis.': 'Отметь проект у записи — Claude положит её в папку проекта в Jarvis.',
+    'Quick buttons': 'Быстрые кнопки', 'Buttons above the text box in ＋. Tap “buy” and you get “Buy: …” with the right project.': 'Кнопки над полем в ＋. Нажал «купить» — и готово «Купить: …» с нужным проектом.',
+    'Claude on your Mac sorts your inbox into Jarvis and does tasks. It runs by itself — no buttons. Mac asleep? It catches up when it wakes.': 'Claude на твоём Mac сам раскладывает входящие по Jarvis и делает задачи. Без кнопок. Mac спит — догонит, когда проснётся.',
+    'Sort my inbox': 'Разбирать входящие', 'Once a day': 'Раз в день', 'Every 3 h': 'Каждые 3 ч', 'Only when I ask': 'Только по команде',
+    'Only when you tell the bot «синхронизируй».': 'Только когда напишешь боту «синхронизируй».', 'Every 3 hours — only if something is waiting.': 'Каждые 3 часа — только если что-то ждёт.',
+    'Weekly from Claude': 'Раз в неделю от Claude', 'Honest review of my ideas': 'Честный разбор моих идей', 'Tips for my checklists': 'Советы по чек-листам', 'Tasks on a schedule': 'Задачи по расписанию',
+    'Claude does it at that time and the report lands in Inbox. Every run uses Claude limits.': 'Claude сделает это в нужное время, отчёт придёт во «Входящие». Каждый запуск тратит лимиты Claude.',
+    'for Claude': 'для Claude', '✓ Claude does it on its own': '✓ Claude сделает сам', 'what should Claude do?': 'что сделать Claude?', '✓ Claude’s on it': '✓ Claude сделает',
+    'A job for Claude. With ✓ it does it on its own on the next autopilot run. No ✓ — waits till you sit down at the Mac.': 'Задача для Claude. С ✓ он сделает её сам при следующем запуске автопилота. Без ✓ — подождёт тебя за Mac.',
+    'Ask about your stuff. Claude digs through Jarvis right away — the answer lands in Inbox → done.': 'Спроси о своих делах. Claude сразу пороется в Jarvis — ответ придёт во «Входящие → готово».',
+    'All clear. New stuff waits here till autopilot sorts it into Jarvis (⚙ → Autopilot).': 'Пусто. Новое ждёт здесь, пока автопилот не разложит его по Jarvis (⚙ → Автопилот).',
+    '✓ Claude does it on autopilot': '✓ Claude сделает на автопилоте', '🤖 Autopilot': '🤖 Автопилот'
   };
   // подписи с числами и именами
   var RU_RX = [
@@ -1410,6 +1428,11 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     [/^(\d+(?:[.,]\d+)?) Kč\/h · earned (.+)$/, '$1 Kč/ч · заработано $2'], [/^📤 (.+): (\d+) files sent to the bot chat$/, '📤 $1: файлов в чате бота — $2'],
     [/^Shifts say ~(.+)\. Log what actually hit your account, I’ll show the diff\.$/, 'По сменам ~$1. Запиши, сколько реально пришло, — покажу разницу.'],
     [/^for (\S+)$/, 'за $1'],
+    [/^Every day at (\d\d:\d\d) — only if something is waiting\.$/, 'Каждый день в $1 — только если что-то ждёт.'],
+    [/^(\d+) pending · sorted at (\d\d:\d\d)$/, 'ждут: $1 · разберутся в $2'], [/^(\d+) pending · sorted within 3 h$/, 'ждут: $1 · разберутся в течение 3 ч'],
+    [/^(\d+) projects · (\d+) buttons$/, 'проектов: $1 · кнопок: $2'], [/^inbox daily at (\d\d:\d\d)(.*)$/, function (m, h, r) { return 'входящие каждый день в ' + h + r.replace(/ · (\d+) scheduled/, ' · по расписанию: $1'); }],
+    [/^inbox every 3 h(.*)$/, function (m, r) { return 'входящие каждые 3 ч' + r.replace(/ · (\d+) scheduled/, ' · по расписанию: $1'); }], [/^inbox on request(.*)$/, function (m, r) { return 'входящие по команде' + r.replace(/ · (\d+) scheduled/, ' · по расписанию: $1'); }],
+    [/^(.+) Kč\/h(?: · (.+) Kč\/h)?$/, function (m) { return m.replace(/Kč\/h/g, 'Kč/ч'); }],
     [/^(.+) Kč\/mo · ~(\d+) mo left(?: · by (.+))?$/, function (m, a, b, c) { return a + ' Kč/мес · ещё ~' + b + ' мес.' + (c ? ' · к ' + c : ''); }],
     [/^(.+) Kč to go(?: · by (.+))?$/, function (m, a, c) { return 'осталось ' + a + ' Kč' + (c ? ' · к ' + c : ''); }],
     [/^(.+) of (.+) Kč$/, '$1 из $2 Kč'], [/^(\d+) shifts$/, 'смен: $1'],
@@ -1426,7 +1449,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     }]
   ];
   // замены внутри составных служебных строк (мета карточек, сроки)
-  var RU_PH = [[/\btoday (\d\d:\d\d)/g, 'сегодня $1'], [/\byesterday (\d\d:\d\d)/g, 'вчера $1'], [/\btmrw (\d\d:\d\d)/g, 'завтра $1'], [/\bby (\d\d:\d\d)/g, 'до $1'],
+  var RU_PH = [[/\bmorning (\d\d:\d\d)/g, 'утро $1'], [/\btask pings\b/g, 'пинги дел'], [/\bmoney\b/g, 'деньги'], [/\brecap (\d\d:\d\d)/g, 'итог $1'], [/^all off$/, 'всё выключено'], [/\btoday (\d\d:\d\d)/g, 'сегодня $1'], [/\byesterday (\d\d:\d\d)/g, 'вчера $1'], [/\btmrw (\d\d:\d\d)/g, 'завтра $1'], [/\bby (\d\d:\d\d)/g, 'до $1'],
     [/^late · /, 'просрочено · '], [/^since /, 'с '], [/ · from chat/g, ' · из чата'], [/✎ edit queued for the Mac/g, '✎ правка ждёт Mac'], [/\bidea\b(?= ·)/g, 'идея'],
     [/\btask\b(?= ·)/g, 'задача'], [/\bnote\b(?= ·)/g, 'заметка'], [/\bask\b(?= ·)/g, 'вопрос'], [/ steps?\b/g, ' шаг.'], [/never run yet/g, 'ещё не проходил'], [/\bbest\b/g, 'лучшее'], [/\bavg\b/g, 'в среднем']];
   var USER_CLS = ['t', 'tt', 'pt', 'ht', 'stx', 'lt', 'qt', 'qq', 'report', 'more', 'lbl', 'pn', 'jtag'];
@@ -1471,7 +1494,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   // фразы Jarvis по-русски, тоже с огоньком
   var SAY_RU = {
     sent: ['отправил, ждёт во входящих 📨', 'есть, залетело 📨', 'улетело 📨', 'отправлено. погнали 📨'],
-    sentOk: ['отправил ✓ Mac сделает по «▶ Погнали»', 'есть ✓ Mac справится сам по «▶ Погнали»'],
+    sentOk: ['отправил ✓ Claude сделает на автопилоте', 'есть ✓ Claude справится сам'],
     todoDone: ['W ✅', 'зачёт ✅', 'сделано ✅', 'красава ✅', 'минус одна проблема ✅', 'изи ✅'],
     allDone: ['все дела на сегодня закрыты — зверь 💪', 'чистый лист, ты лучший 🐐', 'ноль хвостов. главный герой ✨', 'день закрыт. уважение 🫡'],
     habit: ['отмечено ✅ стабильность решает', 'серия растёт 🔥', 'W привычка ✅', 'дисциплина разблокирована 🔓'],
@@ -1671,7 +1694,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if (it.kind === 'task') {
       // Вместо «ждёт» — переключатель ✓: Mac сделает эту задачу без меня.
       var pill = head.lastChild;
-      var tgl = btn('st ' + (it.approved ? 'yes' : 'ask'), it.approved ? '✓ Mac’s on it' : 'tap to ✓');
+      var tgl = btn('st ' + (it.approved ? 'yes' : 'ask'), it.approved ? '✓ Claude’s on it' : 'tap to ✓');
       tgl.setAttribute('aria-pressed', it.approved ? 'true' : 'false');
       tgl.setAttribute('aria-label', it.approved ? 'Mac does this solo. Tap to remove ✓' : 'Let the Mac do this task solo');
       tgl.addEventListener('click', function (e) {
@@ -1680,7 +1703,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         tgl.disabled = true;
         call('/approve', { id: it.id, approved: next }).then(function () {
           it.approved = next; tap();
-          toast(next ? '✓ Mac will handle it solo' : 'no ✓ — waits for you at the Mac');
+          toast(next ? '✓ Claude does it on autopilot' : 'no ✓ — waits for you at the Mac');
           render();
         }).catch(function (err) { tgl.disabled = false; toast(err.message, true); });
       });
@@ -1802,8 +1825,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     run.disabled = busyMac;
     run.textContent = macWorking() ? 'working…' : data.run_request ? 'queued…' : '▶ Let’s go';
     // на Home карточка только когда Mac нужен: есть что разобрать или он уже работает
-    $('tileMac').hidden = !(busyMac || data.waiting.length);
-    $('macN').textContent = big.textContent.replace(/^[●○⏳]\s*/, '') + (busyMac ? '' : macOnline() ? ' · ▶ Let’s go' : '');
+    $('tileMac').hidden = true; // Mac работает сам по автопилоту (⚙ → Autopilot), в интерфейсе его нет
   }
 
   function runMac() {
@@ -2137,7 +2159,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   })();
 
   function render() {
-    fill('lWait', data.waiting, waitingItem, 'All clear. New stuff waits here till you hit “▶ Let’s go” or say “sync” at the Mac.');
+    fill('lWait', data.waiting, waitingItem, 'All clear. New stuff waits here till autopilot sorts it into Jarvis (⚙ → Autopilot).');
     fill('lRep', data.reports, reportItem, 'Claude’s replies on finished tasks show up here.');
     fill('lArch', data.archive, archiveItem, 'Stuff the Mac already grabbed lands here.');
     renderIdeas();
@@ -2156,7 +2178,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   function onComposeBack() { closeCompose(); }
   // ＋ — одно окно: Idea / Task (старый compose с файлами, проектами и сроком), Shift, Expense
   var addMode = 'idea';
-  var ADD_PH = { idea: 'what’s on your mind?', task: 'what should the Mac do?', note: 'save it to Jarvis' };
+  var ADD_PH = { idea: 'what’s on your mind?', task: 'what should Claude do?', note: 'save it to Jarvis' };
   function setAdd(m) {
     addMode = ['idea', 'todo', 'shift', 'expense'].indexOf(m) !== -1 ? m : 'idea';
     store('mj-add', addMode);
@@ -2410,7 +2432,18 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
 
   function renderSheet() {
-    var mr = draft.money_remind || { on: true, hour: 10, days: 3 };
+    var mr = draft.money_remind || { on: true, hour: 10, days: 3 }, as = draft.autosync || { mode: 'daily', hour: 22 }, nn = draft.todo_nag || {};
+    // автосинхронизация
+    document.querySelectorAll('#asMode [data-as]').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.as === as.mode ? 'true' : 'false'); });
+    $('asHourRow').hidden = as.mode !== 'daily';
+    $('asHour').value = String(as.hour);
+    $('asHint').textContent = as.mode === 'daily' ? 'Every day at ' + pad(as.hour) + ':00 — only if something is waiting.' : as.mode === 'every3' ? 'Every 3 hours — only if something is waiting.' : 'Only when you tell the bot «синхронизируй».';
+    // кратко в меню
+    $('sumJobs').textContent = money && money.jobs ? money.jobs.map(function (j) { return j.name + ' ' + nf(j.rate) + ' Kč/h'; }).join(' · ') : '—';
+    $('sumRemind').textContent = [draft.digest_on ? 'morning ' + pad(draft.digest_hour) + ':00' : '', nn.on !== false ? 'task pings' : '', mr.on ? 'money' : '', draft.evening && draft.evening.on ? 'recap ' + pad(draft.evening.hour) + ':00' : ''].filter(Boolean).join(' · ') || 'all off';
+    $('sumCity').textContent = tzLabel(draft.tz) + ' · ' + timeIn(draft.tz);
+    $('sumProjects').textContent = (draft.projects || []).length + ' projects · ' + (draft.templates || []).length + ' buttons';
+    $('sumAuto').textContent = (as.mode === 'daily' ? 'inbox daily at ' + pad(as.hour) + ':00' : as.mode === 'every3' ? 'inbox every 3 h' : 'inbox on request') + ((draft.schedules || []).length ? ' · ' + draft.schedules.length + ' scheduled' : '');
     $('mrOn').setAttribute('aria-checked', mr.on ? 'true' : 'false');
     $('mrMore').hidden = !mr.on;
     $('mrHour').value = String(mr.hour); $('mrDays').value = String(mr.days);
@@ -2559,7 +2592,21 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     $('schedOpen').textContent = addingSched ? 'cancel' : '+ scheduled task';
   }
 
-  function onBack() { closeSheet(); }
+  // настройки — меню разделов; «назад» внутри раздела возвращает в меню
+  var setPageName = null;
+  var SET_TITLES = { jobs: 'Jobs & pay', remind: 'Reminders', city: 'City & time', projects: 'Projects & quick buttons', auto: 'Autopilot' };
+  function setPage(n) {
+    setPageName = n || null;
+    $('setMenu').hidden = !!setPageName;
+    document.querySelectorAll('#sheet .setpage').forEach(function (x) { x.hidden = x.dataset.page !== setPageName; });
+    $('setBack').hidden = !setPageName;
+    $('sheetTitle').textContent = setPageName ? SET_TITLES[setPageName] : 'Settings';
+    var body = document.querySelector('#sheet .sheet-body'); if (body) body.scrollTop = 0;
+    if (setPageName === 'jobs') renderJobsEdit();
+  }
+  document.querySelectorAll('#setMenu [data-page]').forEach(function (b) { b.addEventListener('click', function () { tap(); setPage(b.dataset.page); }); });
+  $('setBack').addEventListener('click', function () { tap(); setPage(null); });
+  function onBack() { if (setPageName) setPage(null); else closeSheet(); }
   function openSheet() {
     draft = clone(settings);
     draft.cities = draft.cities || [];
@@ -2572,11 +2619,12 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     draft.todo_nag = draft.todo_nag || { on: true, hour: 18, every: 60, quiet_from: 23, quiet_to: 9 };
     draft.weekly = draft.weekly || { on: true, day: 7, hour: 20 };
     draft.money_remind = draft.money_remind || { on: true, hour: 10, days: 3 };
+    draft.autosync = draft.autosync || { mode: 'daily', hour: 22 };
     addingCity = addingProj = addingTpl = addingSched = false;
     $('citySearch').value = ''; $('cityResults').textContent = '';
     setSaveState('autosaves');
+    setPage(null);
     renderSheet();
-    renderJobsEdit();
     $('sheet').hidden = false;
     document.body.classList.add('locked');
     try { tg.BackButton.onClick(onBack); tg.BackButton.show(); } catch (e) {}
@@ -2590,9 +2638,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
 
   (function initHours() {
-    [15, 30, 60, 120, 180].forEach(function (m) { $('nagEvery').appendChild(new Option(m < 60 ? m + ' min' : (m / 60) + ' h', String(m))); });
+    [15, 30, 60, 120, 180].forEach(function (m) { $('nagEvery').appendChild(new Option(m < 60 ? m + (LANG === 'ru' ? ' мин' : ' min') : (m / 60) + (LANG === 'ru' ? ' ч' : ' h'), String(m))); });
     for (var md = 1; md <= 7; md++) $('mrDays').appendChild(new Option(md + (LANG === 'ru' ? ' дн.' : md === 1 ? ' day' : ' days'), String(md)));
-    ['digestHour', 'reviewHour', 'eveHour', 'lrHour', 'nagHour', 'nagQf', 'nagQt', 'wkHour', 'mrHour'].forEach(function (id) {
+    ['digestHour', 'reviewHour', 'eveHour', 'lrHour', 'nagHour', 'nagQf', 'nagQt', 'wkHour', 'mrHour', 'asHour'].forEach(function (id) {
       for (var h = 0; h < 24; h++) $(id).appendChild(new Option(pad(h) + ':00', String(h)));
     });
     ['schedHour', 'leRemHour'].forEach(function (id) {
@@ -2607,6 +2655,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     $('schedHour').value = '9';
   })();
 
+  document.querySelectorAll('#asMode [data-as]').forEach(function (b) { b.addEventListener('click', function () { draft.autosync.mode = b.dataset.as; tap(); changed(); }); });
+  $('asHour').addEventListener('change', function () { draft.autosync.hour = +$('asHour').value; changed(); });
   $('mrOn').addEventListener('click', function () { draft.money_remind.on = !draft.money_remind.on; tap(); changed(); });
   $('mrHour').addEventListener('change', function () { draft.money_remind.hour = +$('mrHour').value; changed(); });
   $('mrDays').addEventListener('change', function () { draft.money_remind.days = +$('mrDays').value; changed(); });
@@ -2810,6 +2860,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     clockTimer = setInterval(function () { if (view === 'home') renderPageHead(); }, 15000);
   }
 
+  function autoWhen() { var a = settings.autosync || { mode: 'daily', hour: 22 }; return a.mode === 'daily' ? ' · sorted at ' + pad(a.hour) + ':00' : a.mode === 'every3' ? ' · sorted within 3 h' : ''; }
   function renderPageHead() {
     var sub = '', title = PAGES[view];
     if (view === 'home') {
@@ -2819,7 +2870,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     }
     else if (view === 'plan' || view === 'money') { title = view === 'plan' ? MONTHS_FULL[mMonth.m] + (mMonth.y !== new Date().getFullYear() ? ' ' + mMonth.y : '') : 'Money'; sub = monthSub(view); }
     else if (view === 'more') sub = dela.xp ? 'level ' + dela.xp.level + ' · ' + dela.xp.rank : '';
-    else if (view === 'inbox') sub = data.waiting.length ? data.waiting.length + ' pending' : 'all clear';
+    else if (view === 'inbox') sub = data.waiting.length ? data.waiting.length + ' pending' + autoWhen() : 'all clear';
     else if (view === 'work' && workJob && jobById(workJob)) { title = 'Work · ' + jobById(workJob).name; sub = runCat() === 'work' ? 'checklist in progress' : 'shift station'; }
     else if (view === 'gym' || view === 'work') {
       var ls = listsOf(view);
@@ -4376,7 +4427,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         renderMoneyViews();
       }).catch(function (e) { toast(say('oops', { e: e.message }), true); });
     };
-    try { if (tg && tg.showConfirm) { tg.showConfirm(msg, go); return; } } catch (e) {}
+    try { if (tg && tg.showConfirm && tg.isVersionAtLeast && tg.isVersionAtLeast('6.2')) { tg.showConfirm(msg, go); return; } } catch (e) {}
     go(window.confirm(msg));
   }
   $('dayCopyWeek').addEventListener('click', function () { if (dayPick) copyWeek(dayPick.day); });
@@ -4457,7 +4508,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if (box.hidden) return;
     box.textContent = '';
     var h = el('div', 'panel-h');
-    h.appendChild(el('h2', '', '🤖 Mac autopilot'));
+    h.appendChild(el('h2', '', '🤖 Autopilot'));
     h.appendChild(btn('mini', '+ task', function () {
       openSheet(); addingSched = true; renderSheet();
       setTimeout(function () { $('schedForm').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('schedText').focus(); }, 80);
@@ -5220,12 +5271,6 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     });
   });
   $('backBtn').addEventListener('click', function () { tap(); selectView(subFrom); });
-  $('macRow').addEventListener('click', function () {
-    tap();
-    if (macWorking() || data.run_request) { TILE.tileMac(); return; }
-    if (!macOnline()) { TILE.tileMac(); return; }
-    runMac();
-  });
   $('exportBtn').addEventListener('click', function () {
     var b = $('exportBtn');
     if (b.disabled) return;
