@@ -51,10 +51,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .app { max-width: 460px; margin: 0 auto; padding-bottom: calc(112px + var(--safe-b)); }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 .page { display: flex; flex-direction: column; gap: 10px; }
-.page.enter { animation: pagein .5s var(--ease); }
+.anim-ok .page.enter { animation: pagein .5s var(--ease); }
 @keyframes pagein { from { opacity: 0; transform: translateY(14px) scale(.99); } }
-.in { opacity: 0; transform: translateY(12px); animation: rise .7s var(--ease) forwards; }
-@keyframes rise { to { opacity: 1; transform: none; } }
+/* Анимации входа включаются, только когда экран точно отрисовывается (класс anim-ok на <html>).
+   В Telegram WebView анимация, начатая до показа, может застыть на первом кадре — без anim-ok всё просто видно. */
+.anim-ok .in { animation: rise .7s var(--ease) backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
 
 /* Шапка экрана */
 .appbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 22px 0 8px; }
@@ -297,8 +299,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
 .wd { font-size: 12px; color: var(--dim); text-align: center; padding-bottom: 4px; }
 .day { aspect-ratio: 1/1.18; border-radius: var(--r-sm); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  font-size: 15px; position: relative; transition: transform .25s var(--spring), background .3s; opacity: 0; animation: pop .45s var(--spring) forwards; }
-@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+  font-size: 15px; position: relative; transition: transform .25s var(--spring), background .3s; }
+.anim-ok .day { animation: pop .45s var(--spring) backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } }
 .day:active { transform: scale(.9); }
 .day .pills { display: flex; gap: 2px; height: 4px; }
 .day .pill { width: 18px; height: 4px; border-radius: 4px; background: var(--k); animation: grow .45s var(--spring) both; }
@@ -308,7 +311,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 .day .marks i { width: 4px; height: 4px; border-radius: 50%; }
 .day.past { color: var(--dim); }
 .day.today { background: var(--text); color: var(--bg); font-weight: 600; }
-.day.blank { background: none; animation: none; opacity: 1; pointer-events: none; }
+.day.blank { background: none; animation: none !important; pointer-events: none; }
 .day .k { position: absolute; top: 4px; right: 6px; font-size: 9px; color: var(--mute); }
 .day.today .k { color: var(--bg); }
 .day.holiday { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent); }
@@ -1133,6 +1136,16 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   var loaded = false;
 
   if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+  // анимации входа — только после первого настоящего кадра на видимом экране (без этого всё просто видно сразу)
+  (function animGate() {
+    var root = document.documentElement;
+    function arm() {
+      if (document.hidden) return;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { root.classList.add('anim-ok'); }); });
+    }
+    arm();
+    document.addEventListener('visibilitychange', arm);
+  })();
 
   // ---------- тема ----------
   var theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -4636,6 +4649,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   compose.addEventListener('animationend', function () { compose.classList.remove('nudge'); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { clearTimeout(pollTimer); return; }
+    if (view === 'home') renderHome(false); // циферблат и «заработано» сразу догоняют время
+    loadMoney();
     if ($('sheet').hidden) refresh(); else schedule();
     if ($('listSheet').hidden && $('todoSheet').hidden) loadDela();
   });
