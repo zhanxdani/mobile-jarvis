@@ -491,7 +491,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 /* Money: таблицы */
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; padding: 0; overflow: hidden; }
 .kpi { padding: 14px 16px; background: color-mix(in srgb, var(--text) 3%, transparent); }
-.kpi .kv { font-family: var(--round); font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.kpi .kv { font-family: var(--round); font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin-top: 3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kpi .kv small, .kpi.keep .kv small { font-size: 13px; color: var(--mute); margin-left: 3px; letter-spacing: 0; }
 .kpi.keep { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .kpi.keep .kv { color: var(--mint); font-size: 30px; }
@@ -651,6 +651,11 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <div class="small" id="xpMore" style="margin-top:8px"></div>
     </section>
     <section class="card" aria-label="Look">
+      <div class="panel-h"><h2>Language</h2></div>
+      <div class="seg bigseg" id="langSeg" role="radiogroup" aria-label="Language" style="margin-bottom:14px">
+        <button type="button" role="radio" data-lang="en" aria-checked="false">🇬🇧 English</button>
+        <button type="button" role="radio" data-lang="ru" aria-checked="false">🇷🇺 Русский</button>
+      </div>
       <div class="panel-h"><h2>Theme</h2></div>
       <div class="seg bigseg" id="themeSeg" role="radiogroup" aria-label="Theme">
         <button type="button" role="radio" data-th="dark" aria-checked="false">🌙 Dark</button>
@@ -1175,9 +1180,245 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     oops: ['💀 {e}', 'L: {e}']
   };
   function say(k, v) {
-    var a = SAY[k] || [k], s = a[Math.floor(Math.random() * a.length)];
+    var a = (LANG === 'ru' && SAY_RU[k]) || SAY[k] || [k], s = a[Math.floor(Math.random() * a.length)];
     return s.replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ''; });
   }
+  // ================= РУССКИЙ ЯЗЫК =================
+  // Переводчик на лету: любой текст интерфейса, который появляется на экране, сверяется со словарём RU
+  // и правилами для подписей с числами. Свои записи (дела, идеи, названия) не трогаются — у них классы из USER_CLS.
+  var LANG = (function () { try { return localStorage.getItem('mj-lang') === 'ru' ? 'ru' : 'en'; } catch (e) { return 'en'; } })();
+  var RU = {
+    // меню и разделы
+    'Home': 'Главная', 'Plan': 'План', 'Money': 'Деньги', 'More': 'Ещё', 'Ideas': 'Идеи', 'Inbox': 'Входящие', 'Gym': 'Зал', 'Work': 'Работа',
+    'Settings': 'Настройки', 'Mac': 'Mac', 'Export data': 'Выгрузить данные', 'MD + CSV': 'MD + CSV', 'sent to chat ✓': 'в чате ✓', 'packing…': 'собираю…',
+    '‹ More': '‹ Ещё', '‹ Home': '‹ Главная', '‹ Plan': '‹ План', '‹ Money': '‹ Деньги',
+    'Theme': 'Тема', '🌙 Dark': '🌙 Тёмная', '☀️ Light': '☀️ Светлая', '⚙️ Auto': '⚙️ Авто', 'Language': 'Язык',
+    'Open it in Telegram': 'Открой в Telegram', 'Mobile Jarvis only runs inside Telegram — that’s how it knows it’s you.': 'Mobile Jarvis работает только внутри Telegram — так он понимает, что это ты.',
+    '→ tap the “Jarvis” button at the bottom of the chat.': '→ кнопка «Jarvis» внизу чата.', 'no Telegram connection': 'нет связи с Telegram',
+    'loading…': 'загружаю…', 'Level and XP': 'Уровень и XP', 'Refresh': 'Обновить', 'Previous month': 'Прошлый месяц', 'Next month': 'Следующий месяц',
+    // Home
+    'Today': 'Сегодня', 'Tomorrow': 'Завтра', 'This month': 'Этот месяц', 'station ›': 'станция ›', 'plan a shift ›': 'поставить смену ›', 'done · W': 'готово · W',
+    'Day off': 'Выходной', 'Money offline': 'Деньги не загрузились', 'Loading…': 'Загружаю…', 'earned this month': 'заработано за месяц',
+    'Off · rest mode': 'Выходной · отдых', 'day off': 'выходной', '+ to-do': '+ дело', 'habit': 'привычка', 'Shift station': 'Станция смены', 'Today timeline': 'Лента дня',
+    'Shift day. Lock in.': 'День смены. Собрался.', 'On shift. Lock in.': 'На смене. Не отвлекайся.', 'Shift done. W.': 'Смена закрыта. Красава.',
+    'Up late, huh.': 'Не спится, да?', 'Morning. Day off energy.': 'Утро выходного. Кайф.', 'Day off. Recharge.': 'Выходной. Заряжайся.', 'Evening. Wind down.': 'Вечер. Выдыхай.',
+    'Nothing on the list. Hit ＋ → To-do — bot keeps pinging till you tick it.': 'Список пуст. ＋ → Дело — бот будет пинговать, пока не отметишь.',
+    '● online': '● на связи', '○ offline': '○ не в сети', '⏳ queued': '⏳ в очереди', '● on it': '● работает', '▶ Let’s go': '▶ Погнали', 'working…': 'работает…', 'queued…': 'в очереди…',
+    'Claude’s grinding': 'Claude пашет', 'starting any sec': 'вот-вот начнёт', 'starts when the Mac is back': 'начнёт, когда Mac вернётся', 'Mac service is quiet': 'служба Mac молчит',
+    'cloud’s unreachable, tap ↻': 'облако не отвечает', '? Claude asks': '? Claude спрашивает', 'your answer': 'твой ответ', 'yes': 'да', 'no': 'нет', 'reply': 'ответить',
+    'type an answer': 'напиши ответ', 'Answer': 'Ответ', 'Questions from Claude': 'Вопросы от Claude', 'Pinned': 'Закреплённое', '📌 Pinned': '📌 Закреплённое', 'open': 'открыть',
+    // Plan
+    'Special days': 'Особые дни', '+ add': '+ добавить', 'Show less': 'Свернуть', 'event': 'событие', 'payday': 'зарплата', 'bill': 'платёж', 'holiday': 'праздник',
+    'today': 'сегодня', 'tmrw': 'завтра', 'add': 'добавить', 'edit': 'править', 'done': 'готово', 'Tasks': 'Дела', 'what needs doing?': 'что нужно сделать?',
+    'left from before': 'хвосты с прошлых дней', 'tomorrow & later': 'завтра и позже', 'no shifts yet — tap a day': 'смен пока нет — нажми на день',
+    'Nothing planned. Drop what you gotta get done today — miss the deadline and the bot keeps pinging till you tick it.': 'Пока пусто. Запиши, что надо сделать сегодня — не успеешь к сроку, бот будет пинговать.',
+    'All done today. Beast mode 💪 Go touch grass.': 'Всё сделано. Зверь 💪 Иди погуляй.',
+    'That month’s history.': 'История этого месяца.', 'Nothing special coming up. Add events, paydays or bills.': 'Ничего особенного впереди. Добавь события, зарплаты или платежи.',
+    'Where are you working?': 'Где работаешь?', 'Shift': 'Смена', 'Custom': 'Своё время', 'Save shift': 'Сохранить смену', 'Keep it off': 'Оставить выходным', 'Make it a day off': 'Сделать выходным',
+    '+ special day': '+ особый день', 'close': 'закрыть', 'to': 'до', 'Special day': 'Особый день', 'Edit special day': 'Править особый день', 'save': 'сохранить', 'delete': 'удалить',
+    'FUNECO meeting, Mom’s birthday…': 'Встреча FUNECO, день рождения мамы…', 'note (optional): call her, 3 000 Kč…': 'заметка (необязательно): позвонить, 3 000 Kč…',
+    'name it first': 'сначала назови', 'pick a day': 'выбери день', 'pick start and end': 'выбери начало и конец', 'pick the job': 'выбери работу',
+    'Habits · today': 'Привычки · сегодня', '+ habit': '+ привычка', 'New habit': 'Новая привычка', 'e.g. 20 min of English': 'например 20 минут английского',
+    'Stuff you wanna do daily: gym, reading, English. Tick it off — the streak counts itself, and the bot checks in at night.': 'То, что хочешь делать каждый день: зал, чтение, английский. Отмечай — серия считается сама, а вечером бот спросит.',
+    'Day off. Touch grass 🌱': 'Выходной. Иди потрогай траву 🌱', 'money’s still loading': 'деньги ещё грузятся',
+    // Money
+    'Earned': 'Заработано', 'Forecast': 'Прогноз', 'Bills': 'Платежи', 'Spent': 'Траты', 'You’ll keep': 'Останется', 'forecast − bills − spent': 'прогноз − платежи − траты',
+    'Shifts by job': 'Смены по работам', 'hours × rate': 'часы × ставка', 'Job': 'Работа', 'Shifts': 'Смен', 'Hours': 'Часов', 'Total': 'Итого', 'Bill': 'Платёж', 'Due': 'Срок',
+    'Paid': 'Оплачен', 'Date': 'Дата', 'What': 'Что', 'Expected': 'Ожидал', 'Got': 'Пришло', 'Diff': 'Разница', '+ expense': '+ трата', '+ payout': '+ зарплата',
+    'No monthly bills yet. ＋ → Expense → “monthly bill”.': 'Постоянных платежей пока нет. ＋ → Трата → «каждый месяц».',
+    'Nothing logged. ＋ → Expense, or tell the bot «расход кофе 120».': 'Пока ничего. ＋ → Трата или боту «расход кофе 120».',
+    'No shifts last month to check against.': 'В прошлом месяце не было смен для сверки.', 'Month summary': 'Итоги месяца', 'Payouts': 'Зарплаты', 'Spending': 'Траты',
+    'All bills paid. Financially responsible era 💸': 'Все платежи оплачены. Эра финансовой ответственности 💸', 'payout logged 💰': 'зарплата записана 💰',
+    'Payout landed': 'Пришла зарплата', 'how much landed?': 'сколько пришло?', 'No shifts logged for that month — the diff will be vibes only.': 'За тот месяц смен нет — сверка будет на глаз.',
+    'Monthly bill added 🧾': 'Постоянный платёж добавлен 🧾', 'how much?': 'сколько?', 'what was it for?': 'на что?', 'Log it': 'Записать', 'Add monthly bill': 'Добавить платёж',
+    'Monthly bill (repeats every month)': 'Каждый месяц (постоянный платёж)', 'Due day': 'День оплаты', 'groceries, rent, VZP…': 'продукты, аренда, VZP…', 'Amount': 'Сумма', 'What for': 'На что',
+    'money didn’t load: ': 'деньги не загрузились: ', 'money offline · tap ↻': 'деньги не загрузились', 'money’s offline rn': 'деньги сейчас недоступны', 'offline': 'нет связи', 'for last month': 'за прошлый месяц',
+    // More, уровень
+    'tap for the week, badges and how XP works': 'нажми: неделя, бейджи и как считается XP', 'tap to fold': 'нажми, чтобы свернуть', 'Bills on time': 'Платежи вовремя',
+    'Night owl': 'Сова', '30 shifts': '30 смен', '7-day streak': 'Серия 7 дней', 'Level up': 'Новый уровень', 'Let\'s go': 'Погнали', 'New rank unlocked. You ate.': 'Новый ранг открыт. Разнёс.',
+    'XP off': 'XP нет', 'XP offline rn': 'XP сейчас недоступен', 'Level, tap for how XP works': 'Уровень, нажми — как считается XP',
+    'Ranks: NPC → rookie → lowkey grinding → him → built different → main character → goated → final boss.': 'Ранги: NPC → rookie → lowkey grinding → him → built different → main character → goated → final boss.',
+    // ＋
+    'Drop it here': 'Кидай сюда', 'Idea': 'Идея', 'To-do': 'Дело', 'Expense': 'Трата', 'or:': 'или:', 'for the Mac': 'для Mac', 'note': 'заметка', 'ask Jarvis': 'спросить Jarvis',
+    'Send': 'Отправить', 'sending…': 'отправляю…', 'uploading…': 'загружаю…', '📎 file': '📎 файл', '⏰ remind': '⏰ напомнить', '✓ Mac handles it solo': '✓ Mac сделает сам',
+    'what’s on your mind?': 'что на уме?', 'what should the Mac do?': 'что сделать Mac?', 'save it to Jarvis': 'сохранить в Jarvis', 'what do you wanna know?': 'что хочешь узнать?',
+    'Goes to the Ideas folder and the idea board.': 'Уйдёт в папку «Идеи» и на доску идей.',
+    'With ✓ the Mac does it solo when you hit “▶ Let’s go”. No ✓ — waits till you say “sync” at the Mac.': 'С ✓ Mac сделает сам по «▶ Погнали». Без ✓ — ждёт, пока скажешь «синхронизируй» за Mac.',
+    'Saved to Jarvis — Claude picks the folder.': 'Сохранится в Jarvis — папку выберет Claude.',
+    'Ask about your stuff. The Mac digs through Jarvis right away — answer lands in “done”.': 'Спроси о своих делах. Mac сразу пороется в Jarvis — ответ придёт во «Входящие → готово».',
+    'Add to-do': 'Добавить дело', 'Not ticked by the deadline → the bot pings you till it’s done.': 'Не отметишь к сроку → бот будет пинговать, пока не сделаешь.',
+    'write something first': 'сначала напиши что-нибудь', 'file’s over 50 MB': 'файл больше 50 МБ', 'that time’s already gone': 'это время уже прошло', 'quick:': 'быстро:',
+    'Save shift · ': 'Сохранить смену · ', 'New entry': 'Новая запись', 'New shift': 'Новая смена', 'New expense': 'Новая трата', 'New to-do': 'Новое дело', 'What to add': 'Что добавить',
+    // Входящие, идеи
+    'pending': 'ждут', 'archive': 'архив', 'All clear. New stuff waits here till you hit “▶ Let’s go” or say “sync” at the Mac.': 'Пусто. Новое ждёт здесь, пока не нажмёшь «▶ Погнали» или не скажешь «синхронизируй» за Mac.',
+    'Claude’s replies on finished tasks show up here.': 'Здесь появляются ответы Claude по сделанным задачам.', 'Stuff the Mac already grabbed lands here.': 'Сюда попадает то, что Mac уже забрал.',
+    'all clear': 'всё чисто', 'find an idea': 'найти идею', 'Search ideas': 'Поиск по идеям', 'nothing here': 'тут пусто', 'mark as:': 'отметить:', 'fresh': 'новая', 'on it': 'в работе', 'later': 'позже', 'nah': 'не буду',
+    'No ideas yet. Hit ＋, pick “idea” and drop a thought.': 'Идей пока нет. ＋ → Идея — и кидай мысль.', 'all': 'все',
+    'tap to ✓': 'нажми ✓', '✓ Mac’s on it': '✓ Mac сделает', 'tap again to delete': 'нажми ещё раз, чтобы удалить', '✎ edit': '✎ править', '📌 pin': '📌 закрепить', '📌 unpin': '📌 открепить', '📷 photo': '📷 фото',
+    'on Mac': 'на Mac', 'dropped': 'отменено', 'answer': 'ответ', 'from chat': 'из чата', 'Done — details in Jarvis.': 'Готово — подробности в Jarvis.',
+    'Edit entry': 'Правка записи', 'Edit · already on the Mac': 'Правка · уже на Mac', 'Type': 'Тип', 'Title': 'Заголовок', 'Text': 'Текст', 'What to change': 'Что поменять', 'Photos': 'Фото',
+    'Project': 'Проект', 'Reminder': 'Напоминание', 'clear': 'очистить', '📌 Pin to the top of Today': '📌 Закрепить наверху', 'idea': 'идея', 'task': 'задача', 'ask': 'вопрос',
+    'still in the cloud — edits land as-is': 'ещё в облаке — правки применятся как есть', 'Mac rewrites the file in Jarvis on the next sync': 'Mac перепишет файл в Jarvis при следующей синхронизации',
+    '✎ an edit is already queued, this one stacks on top': '✎ правка уже в очереди, эта добавится сверху',
+    'The full text lives in Jarvis on the Mac. Write what to change — Claude rewrites the file on the next sync. Title, project and reminder change right away.': 'Полный текст лежит в Jarvis на Mac. Напиши, что поменять — Claude перепишет файл при следующей синхронизации. Заголовок, проект и напоминание меняются сразу.',
+    'Photos ride along to the Mac and stay here on the idea board.': 'Фото уедут на Mac и останутся здесь на доске идей.', 'New photos land next to the idea in Jarvis on the next sync. Up to 12.': 'Новые фото лягут рядом с идеей в Jarvis при следующей синхронизации. До 12 штук.',
+    'title can’t be empty, bro': 'заголовок не может быть пустым', 'nothing changed 🤷': 'ничего не поменялось 🤷',
+    // Дела: правка
+    'Task': 'Дело', 'When': 'Когда', 'Repeat': 'Повтор', 'every day': 'каждый день', 'weekdays': 'по будням', 'just once': 'один раз', 'delete task': 'удалить дело',
+    'One-off. Pick days to make it a daily grind.': 'Один раз. Выбери дни, чтобы повторялось.', 'type the task first': 'сначала напиши дело',
+    'deleted for today — it still repeats 🔁': 'удалено на сегодня — дальше повторится 🔁', 'by 18:00 (default)': 'до 18:00 (по умолчанию)',
+    // Gym / Work
+    'Workouts': 'Тренировки', 'Work checklists': 'Чек-листы работы', '+ checklist': '+ чек-лист', '▶ start': '▶ старт', '▶ resume': '▶ продолжить', 'stats': 'статистика', 'hide': 'скрыть',
+    'Build a workout: exercises as steps, tap “kg” to log weight × reps. Hit start, tick sets — time, PRs and best order track themselves.': 'Собери тренировку: упражнения — шаги, «kg» — записывать вес × повторы. Жми старт и отмечай подходы — время, рекорды и лучший порядок посчитаются сами.',
+    'Your work routine as steps: inbox zero, calls, reports. Tick them in any order — time and best order get tracked. Mark a step 🤖 and the Mac does it for you.': 'Рабочая рутина шагами: почта, звонки, отчёты. Отмечай в любом порядке — время и лучший порядок посчитаются. Шаг с 🤖 Mac сделает за тебя.',
+    'Pick a job to see its checklists. Tap the shift capsule on Home and you land right here.': 'Выбери работу, чтобы увидеть её чек-листы. Нажмёшь на капсулу смены на Главной — попадёшь сюда.',
+    'All': 'Все', 'Any job': 'Любая работа', 'For which job': 'Для какой работы', 'shift station': 'станция смены', 'checklist in progress': 'идёт чек-лист',
+    'Tap the shift capsule on Home during that job’s shift — this checklist is right there.': 'Во время смены нажми на капсулу на Главной — этот чек-лист будет сразу под рукой.',
+    'Checklist': 'Чек-лист', 'Name': 'Название', 'Section': 'Раздел', '🏋 Gym': '🏋 Зал', '💼 Work': '💼 Работа', 'Steps': 'Шаги', '+ step': '+ шаг',
+    '“kg” on a step = log weight and reps. Tick steps in any order.': '«kg» у шага — записывать вес и повторы. Отмечай шаги в любом порядке.',
+    '“🤖” on a step = one tap hands it to the Mac. Tick steps in any order.': '«🤖» у шага — одним нажатием отдать Mac. Отмечай шаги в любом порядке.',
+    'Bot nudges you to start': 'Бот напомнит начать', 'At': 'В', 'delete checklist': 'удалить чек-лист', 'Your past runs and stats stay in the cloud.': 'Прошлые прохождения и статистика останутся в облаке.',
+    'e.g. Leg day': 'например День ног', 'e.g. Morning at work': 'например Утро на работе', 'e.g. Gym — leg day': 'например Зал — ноги', 'give it a name': 'дай название', 'add at least one step': 'добавь хотя бы один шаг',
+    'checklist saved': 'чек-лист сохранён', 'checklist deleted': 'чек-лист удалён', 'ditch': 'бросить', 'sure? tap again': 'точно? нажми ещё', 'finish ✓': 'финиш ✓', 'tick at least one step': 'отметь хотя бы один шаг',
+    'all steps ✓ — hit “finish”': 'все шаги ✓ — жми «финиш»', '🤖 Mac autopilot': '🤖 Автопилот Mac', '+ task': '+ задача', 'Mac autopilot': 'Автопилот Mac',
+    'The Mac runs these on schedule by itself. Mark a checklist step 🤖 — one tap hands it to the Mac.': 'Mac делает это сам по расписанию. Шаг чек-листа с 🤖 — одним нажатием отдать Mac.',
+    'Routine stuff the Mac does on schedule: reports, news digests, file cleanup. Or mark a checklist step 🤖 — one tap hands it to the Mac.': 'Рутина, которую Mac делает по расписанию: отчёты, сводки новостей, уборка файлов. Или шаг с 🤖 — одним нажатием отдать Mac.',
+    '📈 Progress · PRs': '📈 Прогресс · рекорды', 'Log weight on “kg” steps and your PRs + charts pop up here. Numbers don’t lie 📈': 'Записывай вес на шагах с «kg» — здесь появятся рекорды и графики. Цифры не врут 📈',
+    'build your first workout': 'собери первую тренировку', 'build your work routine': 'собери рабочую рутину', 'Log weight and reps': 'Записывать вес и повторы', 'The Mac can do this step': 'Этот шаг может сделать Mac',
+    'run ditched — won’t count. it’s giving quitter 😬': 'прохождение брошено — не засчитано 😬',
+    // Настройки
+    'autosaves': 'сохраняется само', 'saving…': 'сохраняю…', 'saved ✓': 'сохранено ✓', 'didn’t save, retrying': 'не сохранилось, пробую ещё', 'didn’t save': 'не сохранилось',
+    'Money · jobs': 'Деньги · работы', 'Rate, Kč/h': 'Ставка, Kč/ч', 'New rate counts from': 'Новая ставка с', 'Payday (day of month)': 'Зарплата (число месяца)',
+    'Shift templates: label, start, end → hours': 'Шаблоны смен: название, начало, конец → часы', 'name and rate needed': 'нужны название и ставка',
+    'Shift pay = hours × rate on the shift’s date. A new rate counts from the day you pick, older months stay as they were.': 'Оплата смены = часы × ставка на дату смены. Новая ставка считается с выбранного дня, прошлые месяцы не меняются.',
+    'Morning brief': 'Утренняя сводка', 'Send it every morning': 'Присылать каждое утро', 'City': 'Город', '+ city': '+ город', 'London, Almaty, Dubai…': 'Лондон, Алматы, Дубай…', 'Find a city': 'Найти город',
+    'no luck — try another spelling: Almaty, Dubai': 'не нашёл — попробуй иначе: Almaty, Dubai',
+    'Bot pings me till it’s done': 'Бот пингует, пока не сделаю', 'Default deadline': 'Срок по умолчанию', 'Ping every': 'Пинговать каждые', 'Quiet hours': 'Тихие часы',
+    'Task not ticked by its deadline → the bot pings you with a ✅ button, again and again, till you do it. No time set = default deadline. Quiet hours = no pings.': 'Дело не отмечено к сроку → бот присылает кнопку ✅ снова и снова, пока не сделаешь. Без времени — срок по умолчанию. В тихие часы — тишина.',
+    'Projects': 'Проекты', '+ project': '+ проект', 'name': 'название', 'no project': 'без проекта',
+    'Project chips show up when you write. Tag an entry and Claude drops it into that project’s folder in Jarvis.': 'Фишки проектов видны при записи. Отметь проект — Claude положит запись в его папку в Jarvis.',
+    'Quick start': 'Быстрый старт', '+ button': '+ кнопка', 'e.g. buy': 'например купить', 'no buttons yet': 'кнопок пока нет', 'name the button': 'назови кнопку',
+    'Buttons above the text box. Tap “buy” — boom, a “Buy: …” task with the right project.': 'Кнопки над полем ввода. Нажал «купить» — и готова задача «Купить: …» с нужным проектом.',
+    'On autopilot': 'На автопилоте', 'Weekly idea check': 'Разбор идей раз в неделю', 'Daily recap + habits': 'Итог дня + привычки', 'Weekly recap + roast': 'Итог недели + разнос',
+    'Claude’s checklist tips': 'Советы Claude по чек-листам', '+ scheduled task': '+ задача по расписанию', 'e.g. sum up Kyrgyzstan travel news': 'например сводка новостей туризма Кыргызстана',
+    'At that time the cloud drops a ✓ task and pings the Mac. Mac asleep? It’ll do it when it wakes up. Time follows your morning-brief city. Every run eats Claude limits.': 'В это время облако создаёт задачу ✓ и будит Mac. Mac спит — сделает, когда проснётся. Время — по городу утренней сводки. Каждый запуск тратит лимиты Claude.',
+    'say what to do': 'напиши, что сделать', 'pick at least one day': 'выбери хотя бы один день', 'Delete scheduled task': 'Удалить задачу по расписанию',
+    // праздники
+    'New Year’s Day': 'Новый год', 'Labour Day': 'День труда', 'Liberation Day': 'День Победы', 'Cyril & Methodius': 'Кирилл и Мефодий', 'Jan Hus Day': 'День Яна Гуса',
+    'Statehood Day': 'День чешской государственности', 'Independence Day': 'День независимости', 'Freedom Day': 'День свободы', 'Christmas Eve': 'Сочельник', 'Christmas': 'Рождество',
+    'St. Stephen’s Day': 'День святого Штепана', 'Good Friday': 'Страстная пятница', 'Easter Monday': 'Пасхальный понедельник', 'Restoration Day': 'День восстановления',
+    'state holiday': 'государственный праздник', 'St. Wenceslas': 'святой Вацлав', 'day off vibes': 'выходной вайб',
+    // тосты
+    'Clean sweep. Whole day cleared 🧹': 'Чистый лист. День закрыт 🧹', 'Mac’s done ✓': 'Mac закончил ✓', 'Mac’s offline. Needs: Mac awake, Jarvis open, Passwords unlocked since boot': 'Mac не в сети. Нужно: Mac не спит, Jarvis открыт, Пароли открывались после включения',
+    'Mac’s online. Hit “▶ Let’s go” — it sorts your inbox and knocks out ✓ tasks': 'Mac на связи. Жми «▶ Погнали» — разберёт входящие и сделает задачи с ✓',
+    'Mac’s offline. It’ll start once it’s awake, Jarvis is open and Passwords were unlocked since boot.': 'Mac не в сети. Начнёт, когда проснётся, Jarvis будет открыт и Пароли разблокированы.',
+    '▶ Mac kicks off within a minute. Bot pings you when it’s done.': '▶ Mac начнёт в течение минуты. Бот напишет, когда закончит.',
+    'asked the Mac 🧠 answer lands in “done”': 'спросил Mac 🧠 ответ придёт в «готово»', 'question queued — Mac’s ghosting rn 😴': 'вопрос в очереди — Mac пока спит 😴',
+    '✓ Mac will handle it solo': '✓ Mac сделает сам', 'no ✓ — waits for you at the Mac': 'без ✓ — подождёт тебя за Mac', 'got it — Mac’s back on it': 'принял — Mac снова в деле',
+    'saved — Mac picks it up when it’s back': 'сохранено — Mac заберёт, когда вернётся', 'handed to the Mac 🤖 — report lands in Inbox → done': 'отдано Mac 🤖 — отчёт придёт во «Входящие → готово»',
+    'queued for the Mac 🤖 — starts once it’s online': 'в очереди для Mac 🤖 — начнёт, когда будет в сети', 'tap again to delete the photo': 'нажми ещё раз, чтобы удалить фото',
+    'saved ✓ Mac rewrites the file on the next sync': 'сохранено ✓ Mac перепишет файл при синхронизации', 'that time’s already gone — bot’s pinging you right away 💀': 'это время уже прошло — бот пингует прямо сейчас 💀',
+    'bet, added ✓': 'есть, добавил ✓', 'locked in ✓ don’t fumble it': 'зафиксировано ✓ не слей', 'added. you got this 👑': 'добавил. ты справишься 👑',
+    'deleted for today — it repeats again. Tap a task → “just once” to stop': 'удалено на сегодня — повторится снова. Нажми на дело → «один раз», чтобы остановить',
+    'Pings are off — turn them on in ⚙ → Tasks.': 'Пинги выключены — включи в ⚙ → Дела.'
+  };
+  // подписи с числами и именами
+  var RU_RX = [
+    [/^Today · (\d+)\/(\d+)$/, 'Сегодня · $1/$2'], [/^Tasks · (\d+)\/(\d+) today$/, 'Дела · $1/$2 сегодня'], [/^Tasks$/, 'Дела'],
+    [/^(?:(\d+)h )?(\d+)m left$/, function (m, h, mi) { return 'осталось ' + (h ? h + ' ч ' : '') + mi + ' мин'; }],
+    [/^(?:shift )?starts in (?:(\d+)h )?(\d+)m$/, function (m, h, mi) { return 'начало через ' + (h ? h + ' ч ' : '') + mi + ' мин'; }],
+    [/^in (\d+) d$/, 'через $1 дн.'], [/^(\d+) d ago$/, '$1 дн. назад'],
+    [/^this shift pays · (.+) Kč\/h$/, 'эта смена принесёт · $1 Kč/ч'], [/^earned today · (.+) Kč\/h$/, 'заработано сегодня · $1 Kč/ч'],
+    [/^earned · (?:(\d+)h )?(\d+)m to go$/, function (m, h, mi) { return 'заработано · ещё ' + (h ? h + ' ч ' : '') + mi + ' мин'; }],
+    [/^keep ~(.+)$/, 'останется ~$1'], [/^(\d+) shifts? · (.+) h · (.+)$/, 'смен: $1 · $2 ч · $3'],
+    [/^(.+) so far$/, '$1 на сегодня'], [/^(.+) · wrapped$/, '$1 · итог'], [/^(.+) · the plan$/, '$1 · план'],
+    [/^Bills · (\d+)\/(\d+) paid$/, 'Платежи · оплачено $1/$2'], [/^Payouts · (.+) work$/, function (m, mo) { return 'Зарплата · за ' + mo.toLowerCase(); }],
+    [/^Show all · (\d+)$/, 'Показать все · $1'], [/^Save shift · (.+?)( \(keeps the other job\))?$/, function (m, a, b) { return 'Сохранить смену · ' + a + (b ? ' (вторая работа останется)' : ''); }],
+    [/^Saved · \+(.+)$/, 'Сохранено · +$1'], [/^Expense logged · (.+)$/, 'Трата записана · $1'], [/^(.+) paid ✓$/, '$1 оплачен ✓'],
+    [/^Level (\d+)(?: · 🔥 (\d+) days?(, save it!)?)?$/, function (m, l, d, s) { return 'Уровень ' + l + (d ? ' · 🔥 ' + d + ' дн.' + (s ? ', спаси серию!' : '') : ''); }],
+    [/^(\d+) XP to level (\d+)\. Don’t fumble it\. \+(\d+) today · (\d+) this week$/, 'До уровня $2: $1 XP. Не слей. +$3 сегодня · $4 за неделю'],
+    [/^level (\d+) · (.+)$/, 'уровень $1 · $2'], [/^(\d+) ideas?$/, 'идей: $1'], [/^(\d+) pending$/, 'ждут: $1'], [/^(\d+) questions?$/, 'вопросов: $1'], [/^(\d+) reports?$/, 'отчётов: $1'],
+    [/^(\d+) idea(?:s)? · (\d+) on it$/, 'идей: $1 · в работе: $2'], [/^(\d+) ideas?$/, 'идей: $1'], [/^(\d+) checklists?$/, 'чек-листов: $1'],
+    [/^(\d+)-day streak$/, 'Серия $1 дн.'], [/^Work · (.+)$/, 'Работа · $1'], [/^Payday · (.+)$/, 'Зарплата · $1'], [/^(.+) due$/, '$1 — срок'], [/^Pay (.+)$/, 'Оплатить: $1'],
+    [/^On shift · (\S+) · (?:(\d+)h )?(\d+)m left$/, function (m, t, h, mi) { return 'На смене · ' + t + ' · осталось ' + (h ? h + ' ч ' : '') + mi + ' мин'; }],
+    [/^Shift (\S+) · starts in (?:(\d+)h )?(\d+)m$/, function (m, t, h, mi) { return 'Смена ' + t + ' · через ' + (h ? h + ' ч ' : '') + mi + ' мин'; }],
+    [/^Shift done · W$/, 'Смена закрыта · W'], [/^Next (.+) shift: (.+)$/, 'Следующая смена ($1): $2'], [/^No upcoming (.+) shifts\. Set them in Plan\.$/, 'Смен в $1 впереди нет. Поставь их в Плане.'],
+    [/^(.+) online · ▶ Let’s go$/, '$1 на связи · ▶ Погнали'], [/^online · ▶ Let’s go$/, 'на связи · ▶ Погнали'], [/^online$/, 'на связи'], [/^offline$/, 'не в сети'], [/^on it$/, 'работает'], [/^queued$/, 'в очереди'],
+    [/^last sync (.+)$/, 'синхронизация $1'], [/^seen (.+)$/, 'был в сети $1'], [/^due (\S+ \d+)$/, 'до $1'], [/^lands (.+)$/, 'придёт $1'],
+    [/^(\d+(?:[.,]\d+)?) Kč\/h · earned (.+)$/, '$1 Kč/ч · заработано $2'], [/^📤 (.+): (\d+) files sent to the bot chat$/, '📤 $1: файлов в чате бота — $2'],
+    [/^Shifts say ~(.+)\. Log what actually hit your account, I’ll show the diff\.$/, 'По сменам ~$1. Запиши, сколько реально пришло, — покажу разницу.'],
+    [/^for (\S+)$/, 'за $1'], [/^pay (.+) · (.+)$/, 'оплатить $1 · $2'],
+    [/^Not ticked by the deadline → bot pings you every (.+) with a ✅ button(?: \(quiet (.+)\))?\. Tap a task to edit, repeat 🔁 or pin 📌 it\.$/, 'Не отметишь к сроку → бот пингует каждые $1. Нажми на дело, чтобы править, повторять 🔁 или закрепить 📌.'],
+    [/^🔁 Pops up by itself (.+) — same deadline, same pings\. Daily grind unlocked\.$/, function (m, d) { return '🔁 Появляется само ' + d.replace('every day', 'каждый день').replace(/^on /, 'по ') + ' — тот же срок и пинги.'; }],
+    [/^tap again to delete “(.+)”$/, 'нажми ещё раз, чтобы удалить «$1»'], [/^finish “(.+)” first$/, 'сначала закончи «$1»'],
+    [/^Task ✓ \+10[\s\S]*$/, function (m) {
+      var best = (m.match(/Best: (\d+)/) || [])[1] || '0', tot = (m.match(/total ([\d\s\u00a0]+) XP/) || [])[1] || '0';
+      return 'Дело ✓ +10 (+5 если к сроку) · все дела дня +25 · привычка +5 · чек-лист +25 · смена +5 · оплаченный платёж +5 · запись через ＋ +10 · combo x2/x3 за 8 с. ' +
+        'Серия — дни подряд, когда сделано хоть что-то. Лучшая: ' + best + ' · всего ' + tot.trim() + ' XP. Ранги: NPC → rookie → lowkey grinding → him → built different → main character → goated → final boss.';
+    }]
+  ];
+  // замены внутри составных служебных строк (мета карточек, сроки)
+  var RU_PH = [[/\btoday (\d\d:\d\d)/g, 'сегодня $1'], [/\byesterday (\d\d:\d\d)/g, 'вчера $1'], [/\btmrw (\d\d:\d\d)/g, 'завтра $1'], [/\bby (\d\d:\d\d)/g, 'до $1'],
+    [/^late · /, 'просрочено · '], [/^since /, 'с '], [/ · from chat/g, ' · из чата'], [/✎ edit queued for the Mac/g, '✎ правка ждёт Mac'], [/\bidea\b(?= ·)/g, 'идея'],
+    [/\btask\b(?= ·)/g, 'задача'], [/\bnote\b(?= ·)/g, 'заметка'], [/\bask\b(?= ·)/g, 'вопрос'], [/ steps?\b/g, ' шаг.'], [/never run yet/g, 'ещё не проходил'], [/\bbest\b/g, 'лучшее'], [/\bavg\b/g, 'в среднем']];
+  var USER_CLS = ['t', 'tt', 'pt', 'ht', 'stx', 'lt', 'qt', 'qq', 'report', 'more', 'lbl', 'pn', 'jtag'];
+  function trStr(raw) {
+    var t = raw.trim();
+    if (!t || !/[A-Za-z]/.test(t)) return raw;
+    var out = RU[t];
+    if (out == null) for (var i = 0; i < RU_RX.length; i++) { if (RU_RX[i][0].test(t)) { out = t.replace(RU_RX[i][0], RU_RX[i][1]); break; } }
+    if (out == null) { out = t; RU_PH.forEach(function (p) { out = out.replace(p[0], p[1]); }); }
+    return out === t ? raw : raw.replace(t, out);
+  }
+  function isUser(node) {
+    for (var e = node.parentElement; e && e !== document.body; e = e.parentElement) {
+      if (e.classList) for (var i = 0; i < USER_CLS.length; i++) if (e.classList.contains(USER_CLS[i])) return true;
+      if (e.tagName === 'TEXTAREA' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE' || e.tagName === 'OPTION' && /^\d/.test(e.textContent)) return true;
+    }
+    return false;
+  }
+  function trText(n) { if (isUser(n)) return; var v = trStr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+  function trAttrs(e) {
+    ['placeholder', 'aria-label', 'title'].forEach(function (a) { var v = e.getAttribute && e.getAttribute(a); if (v) { var t2 = trStr(v); if (t2 !== v) e.setAttribute(a, t2); } });
+  }
+  function trTree(root) {
+    if (root.nodeType === 3) { trText(root); return; }
+    if (root.nodeType !== 1) return;
+    trAttrs(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT), n;
+    while ((n = w.nextNode())) { if (n.nodeType === 3) trText(n); else trAttrs(n); }
+  }
+  if (LANG === 'ru') {
+    document.documentElement.lang = 'ru';
+    var mo = new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        if (m.type === 'characterData') trText(m.target);
+        else if (m.type === 'attributes') trAttrs(m.target);
+        else m.addedNodes.forEach(trTree);
+      });
+    });
+    trTree(document.body);
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+  }
+  // фразы Jarvis по-русски, тоже с огоньком
+  var SAY_RU = {
+    sent: ['отправил, ждёт во входящих 📨', 'есть, залетело 📨', 'улетело 📨', 'отправлено. погнали 📨'],
+    sentOk: ['отправил ✓ Mac сделает по «▶ Погнали»', 'есть ✓ Mac справится сам по «▶ Погнали»'],
+    todoDone: ['W ✅', 'зачёт ✅', 'сделано ✅', 'красава ✅', 'минус одна проблема ✅', 'изи ✅'],
+    allDone: ['все дела на сегодня закрыты — зверь 💪', 'чистый лист, ты лучший 🐐', 'ноль хвостов. главный герой ✨', 'день закрыт. уважение 🫡'],
+    habit: ['отмечено ✅ стабильность решает', 'серия растёт 🔥', 'W привычка ✅', 'дисциплина разблокирована 🔓'],
+    saved: ['сохранено ✓', 'зафиксировано ✓', 'есть, сохранил ✓'],
+    deleted: ['удалено 🗑', 'выкинул 🗑', 'стёрто в пыль 🗑'],
+    pinned: ['📌 закреплено наверху', '📌 закрепил. теперь всегда сверху'],
+    unpinned: ['откреплено', 'открепил — обратно в тень 🌑'],
+    pr: ['🏆 новый рекорд: {t}! было {b}. машина', '🏆 рекорд: {t} (было {b}). ты лучший 🐐'],
+    runDone: ['готово: {t}{b}. W 💪', 'сделано за {t}{b} 🔥', 'финиш: {t}{b}'],
+    levelUp: ['🆙 УРОВЕНЬ {l} — теперь ты {r}', '🆙 уровень {l} открыт. ранг: {r} 🔥'],
+    oops: ['💀 {e}', 'упс: {e}']
+  };
+  var LOC = LANG === 'ru' ? 'ru-RU' : 'en-US';
+  function dm(m, d) { return LANG === 'ru' ? d + ' ' + MONTHS[m] : MONTHS[m] + ' ' + d; } // «24 дек» / «Dec 24»
+
   var compose = $('compose'), note = $('note'), fileInput = $('file'), dueInput = $('due');
   var kind = 'idea', file = null, due = null, selTags = {}, freshId = null, busy = false;
   var approveNew = false, answerDrafts = {}, pollTimer = null;
@@ -1224,6 +1465,15 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {}
     });
   });
+  // язык: EN / RU — страница перезагружается, чтобы всё перерисовалось на новом языке
+  document.querySelectorAll('#langSeg [data-lang]').forEach(function (b) {
+    b.setAttribute('aria-checked', b.dataset.lang === LANG ? 'true' : 'false');
+    b.addEventListener('click', function () {
+      if (b.dataset.lang === LANG) return;
+      try { localStorage.setItem('mj-lang', b.dataset.lang); tg.HapticFeedback.impactOccurred('medium'); } catch (e) {}
+      location.reload();
+    });
+  });
   try { if (tg) tg.onEvent('themeChanged', function () { if (themePref === 'auto') applyTheme(); }); } catch (e) {}
   applyTheme();
 
@@ -1254,7 +1504,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function pad(n) { return String(n).padStart(2, '0'); }
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MONTHS = LANG === 'ru' ? ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function when(iso) {
     if (!iso) return '';
     var d = new Date(iso), now = new Date();
@@ -1264,7 +1514,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if (diff === 0) return 'today ' + hm;
     if (diff === 1) return 'yesterday ' + hm;
     if (diff === -1) return 'tmrw ' + hm;
-    return MONTHS[d.getMonth()] + ' ' + d.getDate() + (Math.abs(diff) < 60 && d.getHours() + d.getMinutes() ? ' ' + hm : '');
+    return dm(d.getMonth(), d.getDate()) + (Math.abs(diff) < 60 && d.getHours() + d.getMinutes() ? ' ' + hm : '');
   }
   function sizeLabel(bytes) {
     if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
@@ -2046,7 +2296,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   var draft = null, saveTimer = null, saving = false, dirty = false;
   var addingCity = false, addingProj = false, addingTpl = false, tplKind = 'task';
   var addingSched = false, schedDays = [1];
-  var DAYS = ['', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  var DAYS = LANG === 'ru' ? ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   var ALL_TZ = (function () {
     try { if (Intl.supportedValuesOf) return Intl.supportedValuesOf('timeZone'); } catch (e) {}
     return Object.keys(CITY_RU);
@@ -2403,8 +2653,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   var SUB_VIEWS = ['inbox', 'gym', 'work', 'ideas'];
   var DELA_VIEWS = ['home', 'plan', 'gym', 'work', 'more'];
   var OLD_VIEW = { today: 'home', tasks: 'plan', dela: 'gym' };
-  var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  var MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WEEKDAYS = LANG === 'ru' ? ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS_FULL = LANG === 'ru' ? ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function tabOf(v) { return SUB_VIEWS.indexOf(v) !== -1 ? 'more' : v; }
   function moveInd() {
     var bar = $('tabbar'), on = bar.querySelector('.tab.on');
@@ -2465,7 +2715,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   function todayLine() {
     var tz = settings.tz || 'Asia/Bishkek', now = new Date(Date.now() + clockSkew);
     try {
-      var date = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+      var date = new Intl.DateTimeFormat(LOC, { timeZone: tz, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(now);
       var time = new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
       return date + ' · ' + tzLabel(tz) + ' ' + time;
     } catch (e) {
@@ -2474,7 +2724,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
   function homeTitle() {
     var tz = settings.tz || 'Asia/Bishkek', now = new Date(Date.now() + clockSkew);
-    try { return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(now); }
+    try { var ht = new Intl.DateTimeFormat(LOC, { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(now); return LANG === 'ru' ? ht.replace(/\.(?=,|\s|$)/g, '').replace(/^./, function (c) { return c.toUpperCase(); }) : ht; }
     catch (e) { return WEEKDAYS[now.getDay()].slice(0, 3) + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate(); }
   }
   function startClock() {
@@ -2979,7 +3229,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   var COL = { task: 'var(--text)', event: 'var(--lilac)', payday: 'var(--mint)', bill: 'var(--rose)', holiday: 'var(--gold)' };
   var JOB_COL = { novo: 'var(--novo)', dom: 'var(--dom)' };
   var SPEC_KINDS = [['event', 'event'], ['payday', 'payday'], ['bill', 'bill'], ['holiday', 'holiday']];
-  var WD_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var WD_SHORT = LANG === 'ru' ? ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   function ymOf(y, m) { var d = new Date(y, m, 1); return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
   function curYm() { return ymOf(new Date().getFullYear(), new Date().getMonth()); }
@@ -2992,7 +3242,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   function hm(h) { h = ((h % 24) + 24) % 24; var H = Math.floor(h), M = Math.round((h - H) * 60); if (M === 60) { H = (H + 1) % 24; M = 0; } return pad(H) + ':' + pad(M); }
   function hmShort(s) { return s ? s.replace(/^0(\d):/, '$1:').replace(/:00$/, '') : ''; }
   function spanHours(start, end) { var a = hNum(start), b = hNum(end); if (a == null || b == null) return null; var d = b - a; if (d <= 0) d += 24; return Math.round(d * 100) / 100; }
-  function dayLabel(day) { var d = dayDate(day); return MONTHS[d.getMonth()] + ' ' + d.getDate() + ' · ' + WD_SHORT[d.getDay()]; }
+  function dayLabel(day) { var d = dayDate(day); return dm(d.getMonth(), d.getDate()) + ' · ' + WD_SHORT[d.getDay()]; }
   function anySheet() { return ['composeSheet', 'sheet', 'itemSheet', 'todoSheet', 'listSheet', 'daySheet', 'specSheet', 'poSheet'].some(function (id) { return !$(id).hidden; }); }
   function closeMini(id) {
     if ($(id).hidden) return;
@@ -3211,7 +3461,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var sp = specialsOf(curYm(), money)[today] || [];
     sp.forEach(function (x) {
       if (x.kind === 'holiday' || x.kind === 'payday') return;
-      if (x.kind === 'bill') out.push({ h: x.at ? hNum(x.at) : null, t: x.bill ? 'Pay ' + x.bill.title : x.title, k: 'bill', done: false, bill: x.bill, note: x.note });
+      if (x.kind === 'bill') out.push({ h: x.at ? hNum(x.at) : null, t: x.bill ? (LANG === 'ru' ? 'Оплатить: ' : 'Pay ') + x.bill.title : x.title, k: 'bill', done: false, bill: x.bill, note: x.note });
       else out.push({ h: x.at ? hNum(x.at) : null, t: x.title, k: 'event', done: x.at ? hNum(x.at) < nowH() : false, note: x.note });
     });
     data.waiting.concat(data.archive.filter(function (i) { return i.status === 'synced'; })).forEach(function (it) {
@@ -3390,7 +3640,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     var ds = mview, ym = viewYm(), cal = $('cal'), today = localDay();
     renderPageHead();
     cal.textContent = '';
-    ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (w) { cal.appendChild(el('div', 'wd', w)); });
+    (LANG === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S']).forEach(function (w) { cal.appendChild(el('div', 'wd', w)); });
     var first = (dayDate(ym + '-01').getDay() + 6) % 7, n = daysIn(ym), spec = specialsOf(ym, ds);
     for (var i = 0; i < first; i++) cal.appendChild(el('div', 'day blank'));
     for (var d = 1; d <= n; d++) (function (d) {
@@ -3653,7 +3903,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       var bt = tbl([['Bill'], ['Due', 1], ['Kč', 1], ['Paid', 1]]);
       bills.forEach(function (b) {
         var tr = el('tr', 'tap' + (b.paid ? ' paid' : ''));
-        td(tr, b.title); td(tr, b.due_day ? MONTHS[+ym.slice(5) - 1] + ' ' + Math.min(b.due_day, daysIn(ym)) : '—', 1); td(tr, nf(b.amount), 1);
+        td(tr, b.title); td(tr, b.due_day ? dm(+ym.slice(5) - 1, Math.min(b.due_day, daysIn(ym))) : '—', 1); td(tr, nf(b.amount), 1);
         var ck = el('span', 'chk' + (b.paid ? ' on' : '')); ck.innerHTML = CHECK_SVG;
         var cell = td(tr, ck, 1);
         tr.setAttribute('role', 'button'); tr.tabIndex = 0;
@@ -3674,7 +3924,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       var stt = tbl([['Date'], ['What'], ['Kč', 1], ['', 1]]);
       spent.slice(0, 40).forEach(function (pp) {
         var tr = el('tr'), dd = dayDate(pp.day);
-        td(tr, MONTHS[dd.getMonth()] + ' ' + dd.getDate()); td(tr, pp.title); td(tr, nf(pp.amount), 1);
+        td(tr, dm(dd.getMonth(), dd.getDate())); td(tr, pp.title); td(tr, nf(pp.amount), 1);
         var x = btn('x', '×'), armed = false;
         x.setAttribute('aria-label', 'Delete ' + pp.title);
         x.addEventListener('click', function () {
@@ -3702,7 +3952,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       any = true;
       var sum = got.reduce(function (a, p) { return a + +p.amount; }, 0), tr = el('tr', 'tap'), nm = el('span'), d = el('i', 'dot');
       d.style.background = jobColor(j); d.style.marginRight = '8px'; nm.appendChild(d); nm.appendChild(document.createTextNode(j.name));
-      if (!got.length && j.payday) nm.appendChild(el('small', '', 'lands ' + MONTHS[+ym.slice(5) - 1] + ' ' + j.payday));
+      if (!got.length && j.payday) nm.appendChild(el('small', '', 'lands ' + dm(+ym.slice(5) - 1, j.payday)));
       td(tr, nm); td(tr, nf(exp), 1); td(tr, got.length ? nf(sum) : '—', 1);
       var diff = sum - exp, dc = td(tr, got.length ? (Math.abs(diff) < 1 ? '✓' : (diff > 0 ? '+' : '−') + nf(Math.abs(diff))) : '', 1);
       if (got.length && Math.abs(diff) >= 1) dc.style.color = diff < 0 ? 'var(--rose)' : 'var(--mint)';
@@ -4249,7 +4499,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 
   // --- Gym: рекорды и график веса по каждому упражнению с «kg» ---
   function fmtKg(n) { return String(Math.round(n * 10) / 10); }
-  var SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var SHORT_MONTHS = MONTHS;
   function renderProg() {
     var box = $('progBox');
     box.hidden = view !== 'gym';
@@ -4280,7 +4530,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
   function ptLabel(p) {
     var d = new Date(p.t);
-    return SHORT_MONTHS[d.getMonth()] + ' ' + d.getDate() + ' · ' + fmtKg(p.w) + ' kg' + (p.reps != null ? ' × ' + p.reps : '');
+    return dm(d.getMonth(), d.getDate()) + ' · ' + fmtKg(p.w) + ' kg' + (p.reps != null ? ' × ' + p.reps : '');
   }
   function progRow(e) {
     var pts = e.pts, ws = pts.map(function (p) { return p.w; });
