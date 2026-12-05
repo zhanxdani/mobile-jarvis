@@ -510,6 +510,22 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 .tblh b { font-size: 16px; font-weight: 600; }
 .bigseg { margin-top: 10px; }
 .bigseg button { height: 46px; font-size: 15px; font-weight: 600; }
+/* Цели и графики */
+.goal { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.tblh + .goal { border-top: 0; }
+.goal .ge { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; font-size: 20px; background: var(--card2); flex: none; }
+.goal .gb { flex: 1; min-width: 0; }
+.goal .gt { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.goal .gt b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goal .gt span { font-size: 13px; color: var(--mute); white-space: nowrap; }
+.goal .prog { margin: 7px 0 3px; height: 7px; }
+.goal .prog i { background: linear-gradient(90deg, var(--mint), var(--novo)); }
+.goal.done .prog i { background: var(--gold); }
+.hist svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hist text { font: 500 10px var(--font); fill: var(--mute); }
+.hist .bar { cursor: pointer; }
+.hist .legend2 { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--mute); margin: 6px 0 10px; }
+.hist .legend2 i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; }
 /* Тост, XP, уровень, конфетти */
 .toast { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 14px); transform: translate(-50%, -30px); opacity: 0; z-index: 50; pointer-events: none;
   background: var(--card3); color: var(--text); padding: 11px 18px; border-radius: 99px; font-size: 14px; max-width: calc(100% - 32px); text-align: center;
@@ -631,12 +647,14 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <div class="kpi"><div class="small">Forecast</div><div class="kv" id="mForecast">…</div></div>
       <div class="kpi"><div class="small">Bills</div><div class="kv" id="mBills">…</div></div>
       <div class="kpi"><div class="small">Spent</div><div class="kv" id="mSpent">…</div></div>
-      <div class="kpi keep" id="mLeftCard"><div><div class="small">You’ll keep</div><div class="small" style="margin-top:2px">forecast − bills − spent</div></div><div class="kv" id="mLeft">…</div></div>
+      <div class="kpi keep" id="mLeftCard"><div><div class="small">You’ll keep</div><div class="small" style="margin-top:2px" id="mKeepHow">forecast − bills − spent</div></div><div class="kv" id="mLeft">…</div></div>
     </section>
+    <section class="card" id="goalsBox" aria-label="Goals"></section>
     <section class="card" id="mShifts" aria-label="Shifts by job"></section>
     <section class="card" id="pays" aria-label="Bills"></section>
     <section class="card" id="spentBox" aria-label="Spending"></section>
     <section class="card" id="payouts" aria-label="Payouts"></section>
+    <section class="card" id="histBox" aria-label="Last 6 months"></section>
   </div>
 
   <!-- MORE -->
@@ -797,7 +815,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       <div class="chips" id="kindChips"></div>
       <div class="addrow" id="dayCustom" hidden><input type="time" class="inp" id="dayStart" aria-label="Start"><span class="small">to</span><input type="time" class="inp" id="dayEnd" aria-label="End"></div>
       <button type="button" class="cta" id="daySave">Save shift</button>
-      <button type="button" class="chip ghost" id="dayAddSpec" style="align-self:flex-start">+ special day</button>
+      <div class="chips"><button type="button" class="chip ghost" id="dayAddSpec">+ special day</button><button type="button" class="chip ghost" id="dayCopyWeek">⧉ Copy this week → next</button></div>
     </div>
   </div>
 </div>
@@ -829,6 +847,24 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   </div>
 </div>
 
+<!-- Цель / копилка -->
+<div class="sheet" id="goalSheet" hidden role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+  <div class="sheet-panel">
+    <div class="sheet-head"><h2 id="goalTitle">New goal</h2><button type="button" class="done-btn" id="goalSave">save</button></div>
+    <div class="sheet-body" style="gap:14px">
+      <div class="box" id="goalAddBox" hidden>
+        <div class="setrow"><span>Put money in</span><span class="small" id="goalNow"></span></div>
+        <div class="addrow"><input class="inp" id="goalAmt" inputmode="decimal" placeholder="500" aria-label="Amount to add"><button type="button" class="chip on" id="goalPut">+ add</button><button type="button" class="chip" id="goalTake">− take</button></div>
+      </div>
+      <div class="addrow"><input class="inp" id="goalEmoji" maxlength="4" style="width:64px;text-align:center" aria-label="Emoji"><input class="inp" id="goalName" placeholder="Trip to Kyrgyzstan, new phone…" maxlength="60" aria-label="Goal name"></div>
+      <label class="small">Target, Kč<input class="inp" id="goalTarget" inputmode="decimal" placeholder="30 000" style="margin-top:4px"></label>
+      <label class="small">Put aside every month, Kč (counts in “You’ll keep”)<input class="inp" id="goalMonthly" inputmode="decimal" placeholder="2 000" style="margin-top:4px"></label>
+      <label class="small">By when (optional)<input type="date" class="inp" id="goalDeadline" style="margin-top:4px"></label>
+      <button type="button" class="mini danger" id="goalDelete" hidden style="align-self:flex-start">delete goal</button>
+    </div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
   <div class="sheet-panel">
     <div class="sheet-head">
@@ -844,6 +880,21 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         <h3>Money · jobs</h3>
         <div class="stack" id="jobsEdit"></div>
         <p class="hint" style="margin-top:8px">Shift pay = hours × rate on the shift’s date. A new rate counts from the day you pick, older months stay as they were.</p>
+      </section>
+
+      <section>
+        <h3>Money reminders</h3>
+        <div class="box">
+          <div class="setrow">
+            <span id="mrLabel">Bot reminds me about money</span>
+            <button type="button" class="switch" id="mrOn" role="switch" aria-checked="true" aria-labelledby="mrLabel"></button>
+          </div>
+          <div id="mrMore" class="stack" style="gap:10px">
+            <div class="setrow"><label for="mrHour">At</label><select class="inp" id="mrHour"></select></div>
+            <div class="setrow"><label for="mrDays">Bills, days before due</label><select class="inp" id="mrDays"></select></div>
+          </div>
+          <p class="hint">Unpaid bill N days before and on the due day (with a ✅ paid button), payday “how much landed?”, and a month recap on the last day at your daily-recap hour.</p>
+        </div>
       </section>
 
       <section>
@@ -1320,7 +1371,18 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     'saved ✓ Mac rewrites the file on the next sync': 'сохранено ✓ Mac перепишет файл при синхронизации', 'that time’s already gone — bot’s pinging you right away 💀': 'это время уже прошло — бот пингует прямо сейчас 💀',
     'bet, added ✓': 'есть, добавил ✓', 'locked in ✓ don’t fumble it': 'зафиксировано ✓ не слей', 'added. you got this 👑': 'добавил. ты справишься 👑',
     'deleted for today — it repeats again. Tap a task → “just once” to stop': 'удалено на сегодня — повторится снова. Нажми на дело → «один раз», чтобы остановить',
-    'Pings are off — turn them on in ⚙ → Tasks.': 'Пинги выключены — включи в ⚙ → Дела.'
+    'Pings are off — turn them on in ⚙ → Tasks.': 'Пинги выключены — включи в ⚙ → Дела.',
+    // цели, графики, копия недели, напоминания
+    'Goals': 'Цели', '+ goal': '+ цель', 'Goal reached 🏆': 'Цель достигнута 🏆', 'New goal': 'Новая цель', 'Put money in': 'Положить в копилку', '+ add': '+ добавить', '− take': '− взять',
+    'Saving for something? Add a goal — what you put aside each month comes off “You’ll keep”.': 'Копишь на что-то? Добавь цель — сколько откладываешь в месяц, вычтется из «Останется».',
+    'Target, Kč': 'Сколько нужно, Kč', 'Put aside every month, Kč (counts in “You’ll keep”)': 'Откладывать в месяц, Kč (учитывается в «Останется»)', 'By when (optional)': 'К какому сроку (необязательно)',
+    'delete goal': 'удалить цель', 'name the goal': 'назови цель', 'how much do you need?': 'сколько нужно?', 'Goal set 🎯 lock in': 'Цель поставлена 🎯 погнали',
+    'Trip to Kyrgyzstan, new phone…': 'Поездка в Кыргызстан, новый телефон…', 'forecast − bills − spent − goals': 'прогноз − платежи − траты − цели',
+    'Last 6 months': 'Последние 6 месяцев', 'tap a bar': 'нажми на столбик', 'bills + spent': 'платежи + траты', 'Kč/h': 'Kč/ч', 'history didn’t load': 'история не загрузилась',
+    '⧉ Copy this week → next': '⧉ Скопировать неделю → следующую', 'Nothing to copy — next week already set': 'Нечего копировать — следующая неделя уже заполнена',
+    'Money reminders': 'Напоминания о деньгах', 'Bot reminds me about money': 'Бот напоминает о деньгах', 'Bills, days before due': 'Платежи: за сколько дней',
+    'Unpaid bill N days before and on the due day (with a ✅ paid button), payday “how much landed?”, and a month recap on the last day at your daily-recap hour.': 'Неоплаченный платёж за N дней и в день срока (с кнопкой ✅ оплачено), в день зарплаты — «сколько пришло?», в последний день месяца — итог в час вечерней сводки.',
+    'Goals': 'Цели'
   };
   // подписи с числами и именами
   var RU_RX = [
@@ -1347,7 +1409,13 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     [/^last sync (.+)$/, 'синхронизация $1'], [/^seen (.+)$/, 'был в сети $1'], [/^due (\S+ \d+)$/, 'до $1'], [/^lands (.+)$/, 'придёт $1'],
     [/^(\d+(?:[.,]\d+)?) Kč\/h · earned (.+)$/, '$1 Kč/ч · заработано $2'], [/^📤 (.+): (\d+) files sent to the bot chat$/, '📤 $1: файлов в чате бота — $2'],
     [/^Shifts say ~(.+)\. Log what actually hit your account, I’ll show the diff\.$/, 'По сменам ~$1. Запиши, сколько реально пришло, — покажу разницу.'],
-    [/^for (\S+)$/, 'за $1'], [/^pay (.+) · (.+)$/, 'оплатить $1 · $2'],
+    [/^for (\S+)$/, 'за $1'],
+    [/^(.+) Kč\/mo · ~(\d+) mo left(?: · by (.+))?$/, function (m, a, b, c) { return a + ' Kč/мес · ещё ~' + b + ' мес.' + (c ? ' · к ' + c : ''); }],
+    [/^(.+) Kč to go(?: · by (.+))?$/, function (m, a, c) { return 'осталось ' + a + ' Kč' + (c ? ' · к ' + c : ''); }],
+    [/^(.+) of (.+) Kč$/, '$1 из $2 Kč'], [/^(\d+) shifts$/, 'смен: $1'],
+    [/^(.+): earned (.+) · out (.+) · left (.+)$/, '$1: заработано $2 · ушло $3 · осталось $4'],
+    [/^Copied (\d+) shifts? to next week ⧉(?: · (\d+) already there)?$/, function (m, a, b) { return 'Скопировано смен: ' + a + ' ⧉' + (b ? ' · уже стояло: ' + b : ''); }],
+    [/^\+(.+) → (.+)$/, '+$1 → $2'], [/^−(.+) from (.+)$/, '−$1 из «$2»'], [/^Goal reached 🏆 (.+)$/, 'Цель достигнута 🏆 $1'], [/^pay (.+) · (.+)$/, 'оплатить $1 · $2'],
     [/^Not ticked by the deadline → bot pings you every (.+) with a ✅ button(?: \(quiet (.+)\))?\. Tap a task to edit, repeat 🔁 or pin 📌 it\.$/, 'Не отметишь к сроку → бот пингует каждые $1. Нажми на дело, чтобы править, повторять 🔁 или закрепить 📌.'],
     [/^🔁 Pops up by itself (.+) — same deadline, same pings\. Daily grind unlocked\.$/, function (m, d) { return '🔁 Появляется само ' + d.replace('every day', 'каждый день').replace(/^on /, 'по ') + ' — тот же срок и пинги.'; }],
     [/^tap again to delete “(.+)”$/, 'нажми ещё раз, чтобы удалить «$1»'], [/^finish “(.+)” first$/, 'сначала закончи «$1»'],
@@ -2342,6 +2410,10 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   }
 
   function renderSheet() {
+    var mr = draft.money_remind || { on: true, hour: 10, days: 3 };
+    $('mrOn').setAttribute('aria-checked', mr.on ? 'true' : 'false');
+    $('mrMore').hidden = !mr.on;
+    $('mrHour').value = String(mr.hour); $('mrDays').value = String(mr.days);
     var sw = $('digestOn');
     sw.setAttribute('aria-checked', draft.digest_on ? 'true' : 'false');
     $('digestMore').hidden = !draft.digest_on;
@@ -2499,6 +2571,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     draft.list_review = draft.list_review || { on: true, day: 7, hour: 11 };
     draft.todo_nag = draft.todo_nag || { on: true, hour: 18, every: 60, quiet_from: 23, quiet_to: 9 };
     draft.weekly = draft.weekly || { on: true, day: 7, hour: 20 };
+    draft.money_remind = draft.money_remind || { on: true, hour: 10, days: 3 };
     addingCity = addingProj = addingTpl = addingSched = false;
     $('citySearch').value = ''; $('cityResults').textContent = '';
     setSaveState('autosaves');
@@ -2518,7 +2591,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
 
   (function initHours() {
     [15, 30, 60, 120, 180].forEach(function (m) { $('nagEvery').appendChild(new Option(m < 60 ? m + ' min' : (m / 60) + ' h', String(m))); });
-    ['digestHour', 'reviewHour', 'eveHour', 'lrHour', 'nagHour', 'nagQf', 'nagQt', 'wkHour'].forEach(function (id) {
+    for (var md = 1; md <= 7; md++) $('mrDays').appendChild(new Option(md + (LANG === 'ru' ? ' дн.' : md === 1 ? ' day' : ' days'), String(md)));
+    ['digestHour', 'reviewHour', 'eveHour', 'lrHour', 'nagHour', 'nagQf', 'nagQt', 'wkHour', 'mrHour'].forEach(function (id) {
       for (var h = 0; h < 24; h++) $(id).appendChild(new Option(pad(h) + ':00', String(h)));
     });
     ['schedHour', 'leRemHour'].forEach(function (id) {
@@ -2533,6 +2607,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     $('schedHour').value = '9';
   })();
 
+  $('mrOn').addEventListener('click', function () { draft.money_remind.on = !draft.money_remind.on; tap(); changed(); });
+  $('mrHour').addEventListener('change', function () { draft.money_remind.hour = +$('mrHour').value; changed(); });
+  $('mrDays').addEventListener('change', function () { draft.money_remind.days = +$('mrDays').value; changed(); });
   $('nagOn').addEventListener('click', function () { draft.todo_nag.on = !draft.todo_nag.on; tap(); changed(); });
   $('nagHour').addEventListener('change', function () { draft.todo_nag.hour = +$('nagHour').value; changed(); });
   $('nagEvery').addEventListener('change', function () { draft.todo_nag.every = +$('nagEvery').value; changed(); });
@@ -2579,6 +2656,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     if ($('lvlup').classList.contains('on')) { $('lvlup').classList.remove('on'); return; }
     if (!$('specSheet').hidden) { closeMini('specSheet'); return; }
     if (!$('poSheet').hidden) { closeMini('poSheet'); return; }
+    if (!$('goalSheet').hidden) { closeMini('goalSheet'); return; }
     if (!$('daySheet').hidden) { closeMini('daySheet'); return; }
     if (!$('listSheet').hidden) closeListEditor();
     else if (!$('composeSheet').hidden) closeCompose();
@@ -3243,7 +3321,7 @@ button.st.yes { color: var(--bg); background: var(--mint); }
   function hmShort(s) { return s ? s.replace(/^0(\d):/, '$1:').replace(/:00$/, '') : ''; }
   function spanHours(start, end) { var a = hNum(start), b = hNum(end); if (a == null || b == null) return null; var d = b - a; if (d <= 0) d += 24; return Math.round(d * 100) / 100; }
   function dayLabel(day) { var d = dayDate(day); return dm(d.getMonth(), d.getDate()) + ' · ' + WD_SHORT[d.getDay()]; }
-  function anySheet() { return ['composeSheet', 'sheet', 'itemSheet', 'todoSheet', 'listSheet', 'daySheet', 'specSheet', 'poSheet'].some(function (id) { return !$(id).hidden; }); }
+  function anySheet() { return ['composeSheet', 'sheet', 'itemSheet', 'todoSheet', 'listSheet', 'daySheet', 'specSheet', 'poSheet', 'goalSheet'].some(function (id) { return !$(id).hidden; }); }
   function closeMini(id) {
     if ($(id).hidden) return;
     $(id).hidden = true;
@@ -3372,7 +3450,8 @@ button.st.yes { color: var(--bg); background: var(--mint); }
     o.billsPaid = bills.filter(function (b) { return b.paid; }).length;
     o.billsAll = bills.length;
     o.spent = spent.reduce(function (a, b) { return a + +b.amount; }, 0);
-    o.keep = o.forecast - o.bills - o.spent;
+    o.goals = ((ds && ds.goals) || []).filter(function (g) { return !g.archived && (!g.reached_at || +g.saved < +g.target); }).reduce(function (a, g) { return a + (+g.monthly || 0); }, 0);
+    o.keep = o.forecast - o.bills - o.spent - o.goals; // цели: сколько откладываешь в месяц
     return o;
   }
   function moneyStats() {
@@ -3941,6 +4020,9 @@ button.st.yes { color: var(--bg); background: var(--mint); }
       sx.appendChild(stt);
     }
     renderPayouts(ds, ym);
+    $('mKeepHow').textContent = c.goals ? 'forecast − bills − spent − goals' : 'forecast − bills − spent';
+    renderGoals(ds);
+    renderHistory();
   }
   function renderPayouts(ds, ym) {
     var box = $('payouts'), prev = ymShift(ym, -1);
@@ -4130,6 +4212,188 @@ button.st.yes { color: var(--bg); background: var(--mint); }
         });
     p.catch(function (e) { toast(say('oops', { e: e.message }), true); }).then(function () { src.disabled = false; });
   });
+
+  // ================= ЦЕЛИ И КОПИЛКА =================
+  var gEdit = null;
+  function renderGoals(ds) {
+    var box = $('goalsBox'), goals = ((ds && ds.goals) || []).filter(function (g) { return !g.archived; });
+    box.textContent = '';
+    tblHead(box, 'Goals', btn('mini', '+ goal', function () { tap(); openGoal(null); }));
+    if (!goals.length) { box.appendChild(el('p', 'hint', 'Saving for something? Add a goal — what you put aside each month comes off “You’ll keep”.')); return; }
+    goals.forEach(function (g) {
+      var p = Math.min(1, (+g.saved || 0) / (+g.target || 1)), done = p >= 1;
+      var r = el('div', 'goal' + (done ? ' done' : '')), e = el('div', 'ge', g.emoji || '🎯'), b = el('div', 'gb'), t = el('div', 'gt');
+      t.appendChild(el('b', '', g.title));
+      t.appendChild(el('span', '', nf(g.saved) + ' / ' + nf(g.target) + ' Kč'));
+      b.appendChild(t);
+      var pg = el('div', 'prog'), pi = el('i'); pi.style.width = (p * 100) + '%'; pg.appendChild(pi); b.appendChild(pg);
+      var left = Math.max(0, g.target - g.saved), months = g.monthly ? Math.ceil(left / g.monthly) : 0;
+      b.appendChild(el('div', 'small', done ? 'Goal reached 🏆' : (g.monthly ? nf(g.monthly) + ' Kč/mo · ~' + months + ' mo left' : nf(left) + ' Kč to go') + (g.deadline ? ' · by ' + dayLabel(g.deadline) : '')));
+      r.appendChild(e); r.appendChild(b);
+      r.addEventListener('click', function () { tap(); openGoal(g); });
+      box.appendChild(r);
+    });
+  }
+  function openGoal(g) {
+    gEdit = g ? { id: g.id, g: g } : {};
+    $('goalTitle').textContent = g ? g.title : 'New goal';
+    $('goalEmoji').value = g ? g.emoji || '🎯' : '🎯';
+    $('goalName').value = g ? g.title : '';
+    $('goalTarget').value = g ? String(g.target) : '';
+    $('goalMonthly').value = g && g.monthly ? String(g.monthly) : '';
+    $('goalDeadline').value = g && g.deadline ? g.deadline : '';
+    $('goalAddBox').hidden = !g; $('goalDelete').hidden = !g;
+    $('goalNow').textContent = g ? nf(g.saved) + ' of ' + nf(g.target) + ' Kč' : '';
+    $('goalAmt').value = '';
+    openMini('goalSheet');
+    setTimeout(function () { (g ? $('goalAmt') : $('goalName')).focus(); }, 380);
+  }
+  miniBack.goalSheet = function () { closeMini('goalSheet'); };
+  $('goalSheet').addEventListener('click', function (e) { if (e.target === $('goalSheet')) closeMini('goalSheet'); });
+  function goalMerge(goal) {
+    [money, mview].forEach(function (ds, i) { if (!ds || (i === 1 && ds === money)) return; ds.goals = (ds.goals || []).filter(function (x) { return x.id !== goal.id; }); if (!goal.archived) ds.goals.push(goal); });
+  }
+  $('goalSave').addEventListener('click', function () {
+    var title = $('goalName').value.trim(), target = num($('goalTarget').value.replace(/\s/g, ''));
+    if (!title) { $('goalName').focus(); toast('name the goal'); return; }
+    if (!target) { $('goalTarget').focus(); toast('how much do you need?'); return; }
+    $('goalSave').disabled = true;
+    call('/goal/save', { id: gEdit.id, title: title, emoji: $('goalEmoji').value.trim() || '🎯', target: target, monthly: num($('goalMonthly').value.replace(/\s/g, '')) || 0, deadline: $('goalDeadline').value || null }).then(function (j) {
+      goalMerge(j.goal); haptic('success'); toast(gEdit.id ? say('saved') : 'Goal set 🎯 lock in');
+      closeMini('goalSheet'); renderMoneyViews();
+    }).catch(function (e) { toast(say('oops', { e: e.message }), true); }).then(function () { $('goalSave').disabled = false; });
+  });
+  function goalMove(sign) {
+    var amt = num($('goalAmt').value.replace(/\s/g, ''));
+    if (!amt || !gEdit.id) { $('goalAmt').focus(); toast('how much?'); return; }
+    var before = gEdit.g;
+    call('/goal/add', { id: gEdit.id, amount: sign * amt }).then(function (j) {
+      goalMerge(j.goal); gEdit.g = j.goal;
+      $('goalNow').textContent = nf(j.goal.saved) + ' of ' + nf(j.goal.target) + ' Kč'; $('goalAmt').value = '';
+      haptic('success');
+      if (sign > 0 && j.goal.saved >= j.goal.target && before.saved < before.target) { burst(innerWidth / 2, innerHeight / 2, 50, 200); toast('Goal reached 🏆 ' + j.goal.title); }
+      else toast(sign > 0 ? '+' + kc(amt) + ' → ' + j.goal.title : '−' + kc(amt) + ' from ' + j.goal.title);
+      renderMoneyViews();
+    }).catch(function (e) { toast(say('oops', { e: e.message }), true); });
+  }
+  $('goalPut').addEventListener('click', function () { goalMove(1); });
+  $('goalTake').addEventListener('click', function () { goalMove(-1); });
+  (function () {
+    var armed = false;
+    $('goalDelete').addEventListener('click', function () {
+      if (!armed) { armed = true; $('goalDelete').textContent = 'tap again to delete'; setTimeout(function () { armed = false; $('goalDelete').textContent = 'delete goal'; }, 3000); return; }
+      var id = gEdit.id;
+      call('/goal/delete', { id: id }).then(function () {
+        [money, mview].forEach(function (ds) { if (ds) ds.goals = (ds.goals || []).filter(function (x) { return x.id !== id; }); });
+        toast(say('deleted')); closeMini('goalSheet'); renderMoneyViews();
+      }).catch(function (e) { toast(e.message, true); });
+    });
+  })();
+
+  // ================= ГРАФИКИ ЗА 6 МЕСЯЦЕВ =================
+  var hist = null, histAt = 0, histBusy = false;
+  function renderHistory() {
+    var box = $('histBox');
+    if (!hist) {
+      box.textContent = '';
+      tblHead(box, 'Last 6 months');
+      box.appendChild(el('p', 'hint', histBusy ? 'loading…' : 'loading…'));
+    } else drawHistory();
+    if (!histBusy && Date.now() - histAt > 300000) {
+      histBusy = true;
+      call('/money/history', { months: 6 }).then(function (j) { hist = j.months || []; histAt = Date.now(); if (view === 'money') drawHistory(); })
+        .catch(function () { if (!hist) { box.lastChild.textContent = 'history didn’t load'; } })
+        .then(function () { histBusy = false; });
+    }
+  }
+  function drawHistory() {
+    var box = $('histBox'), jobs = (money && money.jobs) || [];
+    box.textContent = '';
+    tblHead(box, 'Last 6 months', el('span', 'small', 'tap a bar'));
+    var wrap = el('div', 'hist'), lg = el('div', 'legend2');
+    jobs.forEach(function (j) { var s = el('span'), i = el('i'); i.style.background = jobColor(j); s.appendChild(i); s.appendChild(document.createTextNode(j.name)); lg.appendChild(s); });
+    var so = el('span'), si = el('i'); si.style.background = 'var(--rose)'; si.style.borderRadius = '50%'; so.appendChild(si); so.appendChild(document.createTextNode('bills + spent')); lg.appendChild(so);
+    wrap.appendChild(lg);
+    var W = 320, H = 150, pad2 = 22, n = hist.length, bw = (W - 10) / n * .56;
+    var max = 1;
+    hist.forEach(function (m) { var e = jobs.reduce(function (a, j) { return a + ((m.jobs[j.id] || {}).kc || 0); }, 0); max = Math.max(max, e, m.bills + m.spent); });
+    var y = function (v) { return H - pad2 - v / max * (H - pad2 - 10); };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Earned and spent by month">';
+    [0, .5, 1].forEach(function (f) { var yy = y(max * f); svg += '<line x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '" stroke="var(--line)"/>'; });
+    var pts = [];
+    hist.forEach(function (m, i) {
+      var cx = 5 + (i + .5) * (W - 10) / n, acc = 0;
+      jobs.forEach(function (j) {
+        var v = (m.jobs[j.id] || {}).kc || 0; if (!v) return;
+        svg += '<rect class="bar" data-i="' + i + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + y(acc + v).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + (y(acc) - y(acc + v)).toFixed(1) + '" rx="4" fill="' + jobColor(j) + '"/>';
+        acc += v;
+      });
+      svg += '<rect class="bar" data-i="' + i + '" x="' + (cx - bw / 2) + '" y="10" width="' + bw + '" height="' + (H - pad2 - 10) + '" fill="transparent"/>';
+      pts.push([cx, y(m.bills + m.spent)]);
+      var mm = +m.month.slice(5) - 1;
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + MONTHS[mm] + '</text>';
+    });
+    svg += '<polyline points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '" fill="none" stroke="var(--rose)" stroke-width="2" stroke-dasharray="4 4"/>';
+    pts.forEach(function (p) { svg += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="var(--rose)"/>'; });
+    svg += '</svg>';
+    var holder = el('div'); holder.innerHTML = svg; wrap.appendChild(holder.firstChild);
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('.bar'); if (!b) return;
+      var m = hist[+b.dataset.i], earned = jobs.reduce(function (a, j) { return a + ((m.jobs[j.id] || {}).kc || 0); }, 0);
+      tap(); toast(MONTHS_FULL[+m.month.slice(5) - 1] + ': earned ' + kc(earned) + ' · out ' + kc(m.bills + m.spent) + ' · left ' + kc(earned - m.bills - m.spent));
+    });
+    box.appendChild(wrap);
+    // где час выгоднее: сводка по работам за полгода
+    var t = tbl([['Job'], ['Hours', 1], ['Kč', 1], ['Kč/h', 1]]), any = false;
+    jobs.forEach(function (j) {
+      var h = 0, k = 0, sh = 0;
+      hist.forEach(function (m) { var x = m.jobs[j.id]; if (x) { h += x.hours; k += x.kc; sh += x.shifts; } });
+      if (!h) return;
+      any = true;
+      var tr = el('tr'), nm = el('span'), d = el('i', 'dot');
+      d.style.background = jobColor(j); d.style.marginRight = '8px'; nm.appendChild(d); nm.appendChild(document.createTextNode(j.name));
+      nm.appendChild(el('small', '', sh + ' shifts'));
+      td(tr, nm); td(tr, nf(h), 1); td(tr, nf(k), 1); td(tr, (k / h).toFixed(1).replace('.', ','), 1);
+      t.appendChild(tr);
+    });
+    if (any) box.appendChild(t);
+  }
+
+  // ================= КОПИЯ НЕДЕЛИ =================
+  function mondayOf(day) { var d = dayDate(day), wd = (d.getDay() + 6) % 7; return dayShift(day, -wd); }
+  function copyWeek(day) {
+    var from = mondayOf(day), to = dayShift(from, 6), nf2 = dayShift(from, 7), nt = dayShift(from, 13);
+    var msg = (LANG === 'ru' ? 'Скопировать смены ' + dayLabel(from) + ' – ' + dayLabel(to) + ' на ' + dayLabel(nf2) + ' – ' + dayLabel(nt) + '? Уже стоящие смены не трогаю.'
+      : 'Copy shifts ' + dayLabel(from) + ' – ' + dayLabel(to) + ' to ' + dayLabel(nf2) + ' – ' + dayLabel(nt) + '? Shifts already there stay as they are.');
+    var go = function (ok) {
+      if (!ok) return;
+      call('/shift/copy-week', { from: from }).then(function (j) {
+        var add = j.shifts || [];
+        [money, mview].forEach(function (ds, i) { if (!ds || (i === 1 && ds === money)) return; ds.shifts = (ds.shifts || []).concat(add); if (ds.stats && j.total_shifts != null) ds.stats.total_shifts = j.total_shifts; });
+        closeMini('daySheet'); haptic('success');
+        toast(add.length ? 'Copied ' + add.length + ' shift' + (add.length === 1 ? '' : 's') + ' to next week ⧉' + (j.skipped ? ' · ' + j.skipped + ' already there' : '') : 'Nothing to copy — next week already set');
+        if (add.length) xpFrom(null, 5 * add.length, true);
+        renderMoneyViews();
+      }).catch(function (e) { toast(say('oops', { e: e.message }), true); });
+    };
+    try { if (tg && tg.showConfirm) { tg.showConfirm(msg, go); return; } } catch (e) {}
+    go(window.confirm(msg));
+  }
+  $('dayCopyWeek').addEventListener('click', function () { if (dayPick) copyWeek(dayPick.day); });
+  // долгий тап по дню календаря → копия недели
+  (function longPress() {
+    var timer = null, fired = false;
+    $('cal').addEventListener('pointerdown', function (e) {
+      var d = e.target.closest('.day[data-day]'); if (!d) return;
+      fired = false;
+      timer = setTimeout(function () { fired = true; impact('heavy'); copyWeek(d.dataset.day); }, 550);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(function (ev) {
+      $('cal').addEventListener(ev, function (e) { if (ev === 'pointermove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 4) return; clearTimeout(timer); });
+    });
+    $('cal').addEventListener('click', function (e) { if (fired) { e.stopPropagation(); e.preventDefault(); fired = false; } }, true);
+    $('cal').addEventListener('contextmenu', function (e) { if (e.target.closest('.day')) e.preventDefault(); });
+  })();
 
   // ================= ⚙ → Money · jobs =================
   function renderJobsEdit() {
